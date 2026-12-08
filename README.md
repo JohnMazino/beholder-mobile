@@ -4,10 +4,10 @@ Flutter client for the **Beholder** Linux monitoring agent
 ([beholder-core](https://github.com/JohnMazino/beholder-core)).
 
 The app connects to an agent over HTTPS/WebSocket, shows live server metrics and
-stores its own history locally. The initial scaffold is in place; pairing and
-dashboard screens are next.
+stores its own history locally. Pairing, multi-server management, live dashboard
+and history charts are implemented.
 
-## Status (M2)
+## Status (M4)
 
 - Flutter project created (`android`, `ios`, `linux`).
 - Pairing screen:
@@ -32,7 +32,13 @@ dashboard screens are next.
   - on-read SQLite aggregation into chart buckets;
   - 1h / 6h / 24h / 7d / 30d ranges;
   - custom CPU/RAM/disk line chart without extra chart dependencies.
-- Next: Docker details, alerts polish and onboarding (M4/M5).
+- Docker and GPU (M4):
+  - dashboard summary and full container list;
+  - container detail with health, restarts, PIDs, network/block I/O;
+  - on-demand logs with 100/500/1000 line tail;
+  - GPU section with per-GPU busy/temp/VRAM;
+  - collector issues card and alert count.
+- Next: release polish, CI, icons/splash, Android signing.
 - Target protocol: pairing payload v2 + snapshot schema v2 from
   [`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).
 

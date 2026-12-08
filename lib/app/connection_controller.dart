@@ -419,6 +419,14 @@ class ConnectionController extends Notifier<ConnectionState> {
     }
   }
 
+  Future<String> dockerLogs(String containerId, {int tail = 200}) {
+    final client = _client;
+    if (client == null) {
+      throw const AgentException('Нет активного подключения');
+    }
+    return client.dockerLogs(containerId, tail: tail);
+  }
+
   Future<void> refresh() async {
     final client = _client;
     final current = state;

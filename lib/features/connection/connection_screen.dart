@@ -7,6 +7,10 @@ import '../../core/models/agent_info.dart';
 import '../../core/models/server_profile.dart';
 import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
+import '../dashboard/collector_issues_card.dart';
+import '../dashboard/gpu_section.dart';
+import '../docker/docker_screen.dart';
+import '../docker/docker_section.dart';
 import '../history/history_section.dart';
 
 class ConnectionScreen extends ConsumerWidget {
@@ -198,7 +202,6 @@ class _ConnectedView extends StatelessWidget {
     final theme = Theme.of(context);
     final cpu = snapshot.cpu;
     final memory = snapshot.memory;
-    final gpu = snapshot.primaryGpu;
     final docker = snapshot.docker;
 
     return Scrollbar(
@@ -274,11 +277,30 @@ class _ConnectedView extends StatelessWidget {
                       Text(formatUptime(info.health.uptimeSec)),
                     ],
                   ),
+                  if (snapshot.alerts.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Chip(
+                        avatar: Icon(
+                          Icons.warning_amber_outlined,
+                          size: 16,
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                        label: Text('${snapshot.alerts.length} алертов'),
+                        backgroundColor: theme.colorScheme.errorContainer,
+                        labelStyle: TextStyle(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
+          CollectorIssuesCard(status: snapshot.collectorStatus),
           _MetricCard(
             title: 'CPU',
             icon: Icons.memory,
@@ -316,27 +338,14 @@ class _ConnectedView extends StatelessWidget {
                 '↓ ${formatRate(snapshot.totalNetworkRxPerSec)}  ↑ ${formatRate(snapshot.totalNetworkTxPerSec)}',
             detail: 'Суммарно по интерфейсам',
           ),
-          if (gpu != null)
-            _MetricCard(
-              title: 'GPU',
-              icon: Icons.videogame_asset_outlined,
-              value: gpu.busyPercent == null
-                  ? 'n/a'
-                  : formatPercent(gpu.busyPercent!),
-              detail: [
-                gpu.name,
-                if (gpu.tempC != null) '${gpu.tempC!.toStringAsFixed(1)}°C',
-                if (gpu.memTotal > 0)
-                  '${formatBytes(gpu.memUsed)} / ${formatBytes(gpu.memTotal)}',
-              ].join(' · '),
-            ),
-          _MetricCard(
-            title: 'Docker',
-            icon: Icons.view_in_ar_outlined,
-            value: docker.available
-                ? '${docker.runningCount} / ${docker.containers.length} запущено'
-                : 'недоступен',
-            detail: docker.available ? '' : docker.error,
+          GpuSection(gpus: snapshot.gpus),
+          DockerSection(
+            docker: docker,
+            onOpen: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const DockerScreen()),
+              );
+            },
           ),
           const SizedBox(height: 8),
           HistorySection(serverId: server.id, refreshKey: snapshot.timestamp),
