@@ -38,6 +38,8 @@ class ServerRepository {
     required String fingerprintHex,
     required String serverVersion,
     required String token,
+    String publicHost = '',
+    String mdnsName = '',
   }) async {
     final now = DateTime.now().toUtc();
     final existing = await (_db.select(
@@ -53,6 +55,8 @@ class ServerRepository {
               name: name,
               host: host,
               port: port,
+              publicHost: Value(publicHost),
+              mdnsName: Value(mdnsName),
               fingerprintHex: fingerprintHex,
               createdAt: now,
               serverVersion: Value(serverVersion),
@@ -67,6 +71,8 @@ class ServerRepository {
           name: Value(name),
           host: Value(host),
           port: Value(port),
+          publicHost: Value(publicHost),
+          mdnsName: Value(mdnsName),
           fingerprintHex: Value(fingerprintHex),
           serverVersion: Value(serverVersion),
           lastSeen: Value(now),

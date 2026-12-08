@@ -9,6 +9,8 @@ class ServerProfile {
     required this.serverVersion,
     required this.fingerprintHex,
     required this.createdAt,
+    this.publicHost = '',
+    this.mdnsName = '',
     this.lastSeen,
     this.selected = false,
   });
@@ -19,6 +21,8 @@ class ServerProfile {
       name: record.name,
       host: record.host,
       port: record.port,
+      publicHost: record.publicHost,
+      mdnsName: record.mdnsName,
       serverVersion: record.serverVersion,
       fingerprintHex: record.fingerprintHex,
       createdAt: record.createdAt,
@@ -31,6 +35,8 @@ class ServerProfile {
   final String name;
   final String host;
   final int port;
+  final String publicHost;
+  final String mdnsName;
   final String serverVersion;
   final String fingerprintHex;
   final DateTime createdAt;

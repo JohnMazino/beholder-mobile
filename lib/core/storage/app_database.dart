@@ -8,6 +8,8 @@ class ServerRecords extends Table {
   TextColumn get name => text()();
   TextColumn get host => text()();
   IntColumn get port => integer()();
+  TextColumn get publicHost => text().withDefault(const Constant(''))();
+  TextColumn get mdnsName => text().withDefault(const Constant(''))();
   TextColumn get serverVersion => text().withDefault(const Constant(''))();
   TextColumn get fingerprintHex => text()();
   DateTimeColumn get createdAt => dateTime()();
@@ -40,5 +42,18 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) async {
+      await migrator.createAll();
+    },
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.addColumn(serverRecords, serverRecords.publicHost);
+        await migrator.addColumn(serverRecords, serverRecords.mdnsName);
+      }
+    },
+  );
 }

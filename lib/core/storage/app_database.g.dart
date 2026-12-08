@@ -45,6 +45,30 @@ class $ServerRecordsTable extends ServerRecords
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _publicHostMeta = const VerificationMeta(
+    'publicHost',
+  );
+  @override
+  late final GeneratedColumn<String> publicHost = GeneratedColumn<String>(
+    'public_host',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _mdnsNameMeta = const VerificationMeta(
+    'mdnsName',
+  );
+  @override
+  late final GeneratedColumn<String> mdnsName = GeneratedColumn<String>(
+    'mdns_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _serverVersionMeta = const VerificationMeta(
     'serverVersion',
   );
@@ -111,6 +135,8 @@ class $ServerRecordsTable extends ServerRecords
     name,
     host,
     port,
+    publicHost,
+    mdnsName,
     serverVersion,
     fingerprintHex,
     createdAt,
@@ -157,6 +183,18 @@ class $ServerRecordsTable extends ServerRecords
       );
     } else if (isInserting) {
       context.missing(_portMeta);
+    }
+    if (data.containsKey('public_host')) {
+      context.handle(
+        _publicHostMeta,
+        publicHost.isAcceptableOrUnknown(data['public_host']!, _publicHostMeta),
+      );
+    }
+    if (data.containsKey('mdns_name')) {
+      context.handle(
+        _mdnsNameMeta,
+        mdnsName.isAcceptableOrUnknown(data['mdns_name']!, _mdnsNameMeta),
+      );
     }
     if (data.containsKey('server_version')) {
       context.handle(
@@ -223,6 +261,14 @@ class $ServerRecordsTable extends ServerRecords
         DriftSqlType.int,
         data['${effectivePrefix}port'],
       )!,
+      publicHost: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}public_host'],
+      )!,
+      mdnsName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mdns_name'],
+      )!,
       serverVersion: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}server_version'],
@@ -257,6 +303,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
   final String name;
   final String host;
   final int port;
+  final String publicHost;
+  final String mdnsName;
   final String serverVersion;
   final String fingerprintHex;
   final DateTime createdAt;
@@ -267,6 +315,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     required this.name,
     required this.host,
     required this.port,
+    required this.publicHost,
+    required this.mdnsName,
     required this.serverVersion,
     required this.fingerprintHex,
     required this.createdAt,
@@ -280,6 +330,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     map['name'] = Variable<String>(name);
     map['host'] = Variable<String>(host);
     map['port'] = Variable<int>(port);
+    map['public_host'] = Variable<String>(publicHost);
+    map['mdns_name'] = Variable<String>(mdnsName);
     map['server_version'] = Variable<String>(serverVersion);
     map['fingerprint_hex'] = Variable<String>(fingerprintHex);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -296,6 +348,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
       name: Value(name),
       host: Value(host),
       port: Value(port),
+      publicHost: Value(publicHost),
+      mdnsName: Value(mdnsName),
       serverVersion: Value(serverVersion),
       fingerprintHex: Value(fingerprintHex),
       createdAt: Value(createdAt),
@@ -316,6 +370,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
       name: serializer.fromJson<String>(json['name']),
       host: serializer.fromJson<String>(json['host']),
       port: serializer.fromJson<int>(json['port']),
+      publicHost: serializer.fromJson<String>(json['publicHost']),
+      mdnsName: serializer.fromJson<String>(json['mdnsName']),
       serverVersion: serializer.fromJson<String>(json['serverVersion']),
       fingerprintHex: serializer.fromJson<String>(json['fingerprintHex']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -331,6 +387,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
       'name': serializer.toJson<String>(name),
       'host': serializer.toJson<String>(host),
       'port': serializer.toJson<int>(port),
+      'publicHost': serializer.toJson<String>(publicHost),
+      'mdnsName': serializer.toJson<String>(mdnsName),
       'serverVersion': serializer.toJson<String>(serverVersion),
       'fingerprintHex': serializer.toJson<String>(fingerprintHex),
       'createdAt': serializer.toJson<DateTime>(createdAt),
@@ -344,6 +402,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     String? name,
     String? host,
     int? port,
+    String? publicHost,
+    String? mdnsName,
     String? serverVersion,
     String? fingerprintHex,
     DateTime? createdAt,
@@ -354,6 +414,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     name: name ?? this.name,
     host: host ?? this.host,
     port: port ?? this.port,
+    publicHost: publicHost ?? this.publicHost,
+    mdnsName: mdnsName ?? this.mdnsName,
     serverVersion: serverVersion ?? this.serverVersion,
     fingerprintHex: fingerprintHex ?? this.fingerprintHex,
     createdAt: createdAt ?? this.createdAt,
@@ -366,6 +428,10 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
       name: data.name.present ? data.name.value : this.name,
       host: data.host.present ? data.host.value : this.host,
       port: data.port.present ? data.port.value : this.port,
+      publicHost: data.publicHost.present
+          ? data.publicHost.value
+          : this.publicHost,
+      mdnsName: data.mdnsName.present ? data.mdnsName.value : this.mdnsName,
       serverVersion: data.serverVersion.present
           ? data.serverVersion.value
           : this.serverVersion,
@@ -385,6 +451,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
           ..write('name: $name, ')
           ..write('host: $host, ')
           ..write('port: $port, ')
+          ..write('publicHost: $publicHost, ')
+          ..write('mdnsName: $mdnsName, ')
           ..write('serverVersion: $serverVersion, ')
           ..write('fingerprintHex: $fingerprintHex, ')
           ..write('createdAt: $createdAt, ')
@@ -400,6 +468,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     name,
     host,
     port,
+    publicHost,
+    mdnsName,
     serverVersion,
     fingerprintHex,
     createdAt,
@@ -414,6 +484,8 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
           other.name == this.name &&
           other.host == this.host &&
           other.port == this.port &&
+          other.publicHost == this.publicHost &&
+          other.mdnsName == this.mdnsName &&
           other.serverVersion == this.serverVersion &&
           other.fingerprintHex == this.fingerprintHex &&
           other.createdAt == this.createdAt &&
@@ -426,6 +498,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
   final Value<String> name;
   final Value<String> host;
   final Value<int> port;
+  final Value<String> publicHost;
+  final Value<String> mdnsName;
   final Value<String> serverVersion;
   final Value<String> fingerprintHex;
   final Value<DateTime> createdAt;
@@ -437,6 +511,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     this.name = const Value.absent(),
     this.host = const Value.absent(),
     this.port = const Value.absent(),
+    this.publicHost = const Value.absent(),
+    this.mdnsName = const Value.absent(),
     this.serverVersion = const Value.absent(),
     this.fingerprintHex = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -449,6 +525,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     required String name,
     required String host,
     required int port,
+    this.publicHost = const Value.absent(),
+    this.mdnsName = const Value.absent(),
     this.serverVersion = const Value.absent(),
     required String fingerprintHex,
     required DateTime createdAt,
@@ -466,6 +544,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     Expression<String>? name,
     Expression<String>? host,
     Expression<int>? port,
+    Expression<String>? publicHost,
+    Expression<String>? mdnsName,
     Expression<String>? serverVersion,
     Expression<String>? fingerprintHex,
     Expression<DateTime>? createdAt,
@@ -478,6 +558,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
       if (name != null) 'name': name,
       if (host != null) 'host': host,
       if (port != null) 'port': port,
+      if (publicHost != null) 'public_host': publicHost,
+      if (mdnsName != null) 'mdns_name': mdnsName,
       if (serverVersion != null) 'server_version': serverVersion,
       if (fingerprintHex != null) 'fingerprint_hex': fingerprintHex,
       if (createdAt != null) 'created_at': createdAt,
@@ -492,6 +574,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     Value<String>? name,
     Value<String>? host,
     Value<int>? port,
+    Value<String>? publicHost,
+    Value<String>? mdnsName,
     Value<String>? serverVersion,
     Value<String>? fingerprintHex,
     Value<DateTime>? createdAt,
@@ -504,6 +588,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
       name: name ?? this.name,
       host: host ?? this.host,
       port: port ?? this.port,
+      publicHost: publicHost ?? this.publicHost,
+      mdnsName: mdnsName ?? this.mdnsName,
       serverVersion: serverVersion ?? this.serverVersion,
       fingerprintHex: fingerprintHex ?? this.fingerprintHex,
       createdAt: createdAt ?? this.createdAt,
@@ -527,6 +613,12 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     }
     if (port.present) {
       map['port'] = Variable<int>(port.value);
+    }
+    if (publicHost.present) {
+      map['public_host'] = Variable<String>(publicHost.value);
+    }
+    if (mdnsName.present) {
+      map['mdns_name'] = Variable<String>(mdnsName.value);
     }
     if (serverVersion.present) {
       map['server_version'] = Variable<String>(serverVersion.value);
@@ -556,6 +648,8 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
           ..write('name: $name, ')
           ..write('host: $host, ')
           ..write('port: $port, ')
+          ..write('publicHost: $publicHost, ')
+          ..write('mdnsName: $mdnsName, ')
           ..write('serverVersion: $serverVersion, ')
           ..write('fingerprintHex: $fingerprintHex, ')
           ..write('createdAt: $createdAt, ')
@@ -1268,6 +1362,8 @@ typedef $$ServerRecordsTableCreateCompanionBuilder =
       required String name,
       required String host,
       required int port,
+      Value<String> publicHost,
+      Value<String> mdnsName,
       Value<String> serverVersion,
       required String fingerprintHex,
       required DateTime createdAt,
@@ -1281,6 +1377,8 @@ typedef $$ServerRecordsTableUpdateCompanionBuilder =
       Value<String> name,
       Value<String> host,
       Value<int> port,
+      Value<String> publicHost,
+      Value<String> mdnsName,
       Value<String> serverVersion,
       Value<String> fingerprintHex,
       Value<DateTime> createdAt,
@@ -1342,6 +1440,16 @@ class $$ServerRecordsTableFilterComposer
 
   ColumnFilters<int> get port => $composableBuilder(
     column: $table.port,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get publicHost => $composableBuilder(
+    column: $table.publicHost,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mdnsName => $composableBuilder(
+    column: $table.mdnsName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1425,6 +1533,16 @@ class $$ServerRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get publicHost => $composableBuilder(
+    column: $table.publicHost,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mdnsName => $composableBuilder(
+    column: $table.mdnsName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get serverVersion => $composableBuilder(
     column: $table.serverVersion,
     builder: (column) => ColumnOrderings(column),
@@ -1471,6 +1589,14 @@ class $$ServerRecordsTableAnnotationComposer
 
   GeneratedColumn<int> get port =>
       $composableBuilder(column: $table.port, builder: (column) => column);
+
+  GeneratedColumn<String> get publicHost => $composableBuilder(
+    column: $table.publicHost,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mdnsName =>
+      $composableBuilder(column: $table.mdnsName, builder: (column) => column);
 
   GeneratedColumn<String> get serverVersion => $composableBuilder(
     column: $table.serverVersion,
@@ -1549,6 +1675,8 @@ class $$ServerRecordsTableTableManager
                 Value<String> name = const Value.absent(),
                 Value<String> host = const Value.absent(),
                 Value<int> port = const Value.absent(),
+                Value<String> publicHost = const Value.absent(),
+                Value<String> mdnsName = const Value.absent(),
                 Value<String> serverVersion = const Value.absent(),
                 Value<String> fingerprintHex = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
@@ -1560,6 +1688,8 @@ class $$ServerRecordsTableTableManager
                 name: name,
                 host: host,
                 port: port,
+                publicHost: publicHost,
+                mdnsName: mdnsName,
                 serverVersion: serverVersion,
                 fingerprintHex: fingerprintHex,
                 createdAt: createdAt,
@@ -1573,6 +1703,8 @@ class $$ServerRecordsTableTableManager
                 required String name,
                 required String host,
                 required int port,
+                Value<String> publicHost = const Value.absent(),
+                Value<String> mdnsName = const Value.absent(),
                 Value<String> serverVersion = const Value.absent(),
                 required String fingerprintHex,
                 required DateTime createdAt,
@@ -1584,6 +1716,8 @@ class $$ServerRecordsTableTableManager
                 name: name,
                 host: host,
                 port: port,
+                publicHost: publicHost,
+                mdnsName: mdnsName,
                 serverVersion: serverVersion,
                 fingerprintHex: fingerprintHex,
                 createdAt: createdAt,

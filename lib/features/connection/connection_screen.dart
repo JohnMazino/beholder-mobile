@@ -16,7 +16,20 @@ class ConnectionScreen extends ConsumerWidget {
     final state = ref.watch(connectionControllerProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Подключение')),
+      appBar: AppBar(
+        title: const Text('Подключение'),
+        actions: [
+          if (state is ConnectionConnected || state is ConnectionError)
+            IconButton(
+              onPressed: () {
+                ref.read(connectionControllerProvider.notifier).disconnect();
+                Navigator.of(context).maybePop();
+              },
+              icon: const Icon(Icons.link_off),
+              tooltip: 'Отключиться',
+            ),
+        ],
+      ),
       body: switch (state) {
         ConnectionIdle() => const _IdleView(),
         ConnectionConnecting(:final host, :final port) => _ConnectingView(
@@ -29,6 +42,7 @@ class ConnectionScreen extends ConsumerWidget {
           :final snapshot,
           :final host,
           :final port,
+          :final reconnecting,
         ) =>
           _ConnectedView(
             server: server,
@@ -36,6 +50,7 @@ class ConnectionScreen extends ConsumerWidget {
             snapshot: snapshot,
             host: host,
             port: port,
+            reconnecting: reconnecting,
             onRefresh: () =>
                 ref.read(connectionControllerProvider.notifier).refresh(),
           ),
@@ -165,6 +180,7 @@ class _ConnectedView extends StatelessWidget {
     required this.snapshot,
     required this.host,
     required this.port,
+    required this.reconnecting,
     required this.onRefresh,
   });
 
@@ -173,6 +189,7 @@ class _ConnectedView extends StatelessWidget {
   final Snapshot snapshot;
   final String host;
   final int port;
+  final bool reconnecting;
   final VoidCallback onRefresh;
 
   @override
@@ -192,13 +209,50 @@ class _ConnectedView extends StatelessWidget {
           16 + MediaQuery.viewPaddingOf(context).bottom,
         ),
         children: [
+          if (reconnecting)
+            Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.errorContainer,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Соединение потеряно. Переподключаемся…',
+                      style: TextStyle(
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(server.name, style: theme.textTheme.titleLarge),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          server.name,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                      _LiveBadge(reconnecting: reconnecting),
+                    ],
+                  ),
                   const SizedBox(height: 4),
                   Text('${server.id} · $host:$port'),
                   const SizedBox(height: 8),
@@ -228,6 +282,7 @@ class _ConnectedView extends StatelessWidget {
             title: 'CPU',
             icon: Icons.memory,
             value: formatPercent(cpu.usagePercent),
+            progress: cpu.usagePercent / 100,
             detail: [
               if (cpu.tempC != null) '${cpu.tempC!.toStringAsFixed(1)}°C',
               if (cpu.load.length == 3)
@@ -238,6 +293,7 @@ class _ConnectedView extends StatelessWidget {
             title: 'Память',
             icon: Icons.storage,
             value: formatPercent(memory.usedPercent),
+            progress: memory.usedPercent / 100,
             detail:
                 '${formatBytes(memory.used)} / ${formatBytes(memory.total)}',
           ),
@@ -245,6 +301,7 @@ class _ConnectedView extends StatelessWidget {
             title: 'Диски',
             icon: Icons.dns_outlined,
             value: formatPercent(snapshot.maxDiskUsedPercent),
+            progress: snapshot.maxDiskUsedPercent / 100,
             detail: snapshot.disks
                 .map(
                   (disk) => '${disk.mount} ${formatPercent(disk.usedPercent)}',
@@ -324,28 +381,82 @@ class _MetricCard extends StatelessWidget {
     required this.icon,
     required this.value,
     this.detail = '',
+    this.progress,
   });
 
   final String title;
   final IconData icon;
   final String value;
   final String detail;
+  final double? progress;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hasDetail = detail.isNotEmpty || progress != null;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         leading: Icon(icon),
         title: Text(title),
-        subtitle: detail.isEmpty ? null : Text(detail),
+        subtitle: hasDetail
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (detail.isNotEmpty) Text(detail),
+                  if (progress != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: LinearProgressIndicator(
+                        value: progress!.clamp(0, 1).toDouble(),
+                      ),
+                    ),
+                ],
+              )
+            : null,
         trailing: Text(
           value,
           style: theme.textTheme.titleMedium,
           textAlign: TextAlign.right,
         ),
+      ),
+    );
+  }
+}
+
+class _LiveBadge extends StatelessWidget {
+  const _LiveBadge({required this.reconnecting});
+
+  final bool reconnecting;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = reconnecting ? Colors.orange : Colors.green;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            reconnecting ? Icons.sync : Icons.circle,
+            size: 10,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            reconnecting ? 'RECONNECTING' : 'LIVE',
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w600,
+              fontSize: 11,
+            ),
+          ),
+        ],
       ),
     );
   }

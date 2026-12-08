@@ -17,6 +17,22 @@ String formatRate(num bytesPerSecond) => '${formatBytes(bytesPerSecond)}/s';
 
 String formatPercent(num value) => '${value.toStringAsFixed(1)}%';
 
+String formatLastSeen(DateTime? value) {
+  if (value == null) return 'ещё не подключались';
+
+  final difference = DateTime.now().toUtc().difference(value.toUtc());
+  if (difference.isNegative || difference.inSeconds < 60) {
+    return 'только что';
+  }
+  if (difference.inMinutes < 60) {
+    return '${difference.inMinutes} мин назад';
+  }
+  if (difference.inHours < 24) {
+    return '${difference.inHours} ч назад';
+  }
+  return '${difference.inDays} дн назад';
+}
+
 String formatUptime(int seconds) {
   final duration = Duration(seconds: seconds);
   final days = duration.inDays;

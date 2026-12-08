@@ -142,7 +142,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen> {
                         .read(connectionControllerProvider.notifier)
                         .connect(payload),
                   );
-                  Navigator.of(context).push(
+                  Navigator.of(context).pushReplacement(
                     MaterialPageRoute<void>(
                       builder: (_) => const ConnectionScreen(),
                     ),

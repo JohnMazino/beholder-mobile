@@ -1,13 +1,52 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:beholder_mobile/app/providers.dart';
+import 'package:beholder_mobile/core/models/server_profile.dart';
 import 'package:beholder_mobile/main.dart';
 
 void main() {
-  testWidgets('opens the pairing screen', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: BeholderApp()));
+  testWidgets('shows the empty server list', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          serverListProvider.overrideWithValue(
+            const AsyncValue.data(<ServerProfile>[]),
+          ),
+        ],
+        child: const BeholderApp(),
+      ),
+    );
+    await tester.pump();
 
-    expect(find.text('Добавить сервер'), findsOneWidget);
-    expect(find.text('Или вставьте ссылку'), findsOneWidget);
+    expect(find.text('Нет серверов'), findsOneWidget);
+    expect(find.text('Добавить сервер'), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('shows a saved server', (tester) async {
+    final server = ServerProfile(
+      id: 'srv_test',
+      name: 'test-host',
+      host: '192.0.2.10',
+      port: 8787,
+      serverVersion: '0.3.0',
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      createdAt: DateTime.utc(2026, 12, 8),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          serverListProvider.overrideWithValue(
+            AsyncValue.data(<ServerProfile>[server]),
+          ),
+        ],
+        child: const BeholderApp(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('test-host'), findsOneWidget);
+    expect(find.textContaining('192.0.2.10:8787'), findsOneWidget);
   });
 }
