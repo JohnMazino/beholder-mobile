@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Android Wi-Fi multicast lock for mDNS discovery.
+- Manual server address entry when the QR host is unreachable (VPN/CGNAT).
+- Single "add server" action on the server list.
+- Clearer host-lookup and timeout hints.
+
 ## 0.1.0 — M4
 
 - Flutter scaffold for Android, iOS and Linux.

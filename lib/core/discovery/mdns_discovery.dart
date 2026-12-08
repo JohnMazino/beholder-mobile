@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:multicast_dns/multicast_dns.dart';
 
+import 'multicast_lock.dart';
+
 class DiscoveredEndpoint {
   const DiscoveredEndpoint({
     required this.host,
@@ -27,6 +29,7 @@ class MdnsDiscovery {
     if (serverId.isEmpty) return null;
 
     final client = MDnsClient();
+    await MulticastLock.acquire();
     try {
       await client.start();
       final pointers = await client
@@ -75,6 +78,7 @@ class MdnsDiscovery {
       // mDNS is best-effort. The caller falls back to the payload host.
     } finally {
       client.stop();
+      await MulticastLock.release();
     }
     return null;
   }

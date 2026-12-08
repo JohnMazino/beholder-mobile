@@ -65,6 +65,42 @@ flutter analyze
 flutter test
 ```
 
+## Troubleshooting: connection timeouts
+
+If the phone cannot connect but the server is reachable, check the address
+written in the QR code:
+
+- The agent embeds `server.public_host` (or an auto-detected public IP) in the
+  pairing payload. Behind a VPN, CGNAT or a mobile network that address is often
+  unreachable and changes frequently.
+- For a server on the local network, set the LAN address explicitly in
+  `/etc/beholder/beholder.yaml`:
+
+  ```yaml
+  server:
+    public_host: "192.168.1.10"
+  network:
+    public_ip:
+      enabled: false
+  ```
+
+- mDNS (`.local` names, multicast) does not work across most VPNs and some
+  Android hotspot topologies. The app requests Android's Wi-Fi multicast lock,
+  but if discovery still fails, use the **«Указать адрес»** button on the error
+  screen and enter the server LAN IP and port (default `8787`).
+
+## Manual device tests
+
+These need a running agent on the same LAN and a connected phone:
+
+```bash
+flutter test integration_test/lan_connection_test.dart -d <device-id> \
+  --dart-define=BEHOLDER_HOST=192.168.1.10 \
+  --dart-define=BEHOLDER_FP=<first 16 bytes of the certificate SHA-256>
+flutter test integration_test/mdns_discovery_test.dart -d <device-id> \
+  --dart-define=BEHOLDER_SERVER_ID=srv_xxxxxxxx
+```
+
 ## Roadmap
 
 1. Pairing: camera QR scan, payload v2 decoder, certificate pinning.

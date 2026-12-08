@@ -53,10 +53,17 @@ final class ConnectionConnected extends ConnectionState {
 }
 
 final class ConnectionError extends ConnectionState {
-  const ConnectionError({required this.message, this.cause});
+  const ConnectionError({
+    required this.message,
+    this.cause,
+    this.host,
+    this.port,
+  });
 
   final String message;
   final Object? cause;
+  final String? host;
+  final int? port;
 }
 
 class ConnectionController extends Notifier<ConnectionState> {
@@ -183,6 +190,82 @@ class ConnectionController extends Notifier<ConnectionState> {
     );
   }
 
+  /// Reconnects to a manually entered address, reusing the token and pinned
+  /// fingerprint from the last pairing attempt or saved server.
+  Future<void> retryWithHost(String host, int port) async {
+    final trimmed = host.trim();
+    if (trimmed.isEmpty || port <= 0 || port > 65535) {
+      state = const ConnectionError(message: 'Некорректный адрес сервера');
+      return;
+    }
+
+    _manualDisconnect = false;
+    _paused = false;
+    _resetConnection();
+    state = ConnectionConnecting(host: trimmed, port: port);
+
+    final payload = _lastPayload;
+    if (payload != null) {
+      final publicHost = payload.hostType == 0 || payload.hostType == 1
+          ? payload.host
+          : '';
+      final mdnsName = payload.hostType == 3 ? payload.host : '';
+      await _connectCandidates(
+        serverId: payload.serverId,
+        candidates: [_Endpoint(trimmed, port)],
+        token: payload.tokenBase64Url,
+        fingerprint: Uint8List.fromList(payload.fingerprint),
+        fingerprintHex: payload.fingerprintHex,
+        publicHost: publicHost,
+        mdnsName: mdnsName,
+        fallbackName: payload.host,
+      );
+      return;
+    }
+
+    final server = _lastServer;
+    if (server == null) {
+      state = const ConnectionError(
+        message: 'Нет данных для подключения. Спарьте устройство заново.',
+      );
+      return;
+    }
+
+    final token = await ref
+        .read(serverRepositoryProvider)
+        .tokenForServer(server.id);
+    if (token == null || token.isEmpty) {
+      state = const ConnectionError(
+        message: 'Токен не найден. Спарьте устройство заново.',
+      );
+      return;
+    }
+
+    final Uint8List fingerprint;
+    try {
+      fingerprint = Uint8List.fromList(
+        fingerprintFromHex(server.fingerprintHex),
+      );
+    } on FormatException catch (error) {
+      state = ConnectionError(
+        message: 'Некорректный fingerprint сервера',
+        cause: error,
+      );
+      return;
+    }
+
+    await _connectCandidates(
+      serverId: server.id,
+      candidates: [_Endpoint(trimmed, port)],
+      token: token,
+      fingerprint: fingerprint,
+      fingerprintHex: server.fingerprintHex,
+      publicHost: server.publicHost,
+      mdnsName: server.mdnsName,
+      fallbackName: server.name,
+    );
+  }
+
   Future<void> _connectCandidates({
     required String serverId,
     required List<_Endpoint> candidates,
@@ -194,7 +277,9 @@ class ConnectionController extends Notifier<ConnectionState> {
     required String fallbackName,
   }) async {
     Object? lastError;
+    _Endpoint? lastCandidate;
     for (final candidate in candidates) {
+      lastCandidate = candidate;
       state = ConnectionConnecting(host: candidate.host, port: candidate.port);
       try {
         await _establish(
@@ -218,6 +303,8 @@ class ConnectionController extends Notifier<ConnectionState> {
     state = ConnectionError(
       message: _messageFor(lastError ?? Exception('Нет доступных адресов')),
       cause: lastError,
+      host: lastCandidate?.host,
+      port: lastCandidate?.port,
     );
   }
 
@@ -499,6 +586,11 @@ class ConnectionController extends Notifier<ConnectionState> {
       return 'Сервер не ответил вовремя';
     }
     if (error is SocketException) {
+      if (error.message.contains('Failed host lookup') ||
+          error.message.contains('nodename nor servname')) {
+        return 'Не удалось найти сервер по имени. '
+            'Укажите IP-адрес вручную.';
+      }
       return 'Не удалось подключиться: ${error.message}';
     }
     return 'Ошибка подключения: $error';

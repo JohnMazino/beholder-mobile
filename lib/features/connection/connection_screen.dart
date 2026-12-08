@@ -59,14 +59,34 @@ class ConnectionScreen extends ConsumerWidget {
             onRefresh: () =>
                 ref.read(connectionControllerProvider.notifier).refresh(),
           ),
-        ConnectionError(:final message) => _ErrorView(
+        ConnectionError(:final message, :final host, :final port) => _ErrorView(
           message: message,
           onRetry: () =>
               ref.read(connectionControllerProvider.notifier).retry(),
+          onManualAddress: () => _editAddress(context, ref, host, port),
           onBack: () => Navigator.of(context).maybePop(),
         ),
       },
     );
+  }
+
+  Future<void> _editAddress(
+    BuildContext context,
+    WidgetRef ref,
+    String? host,
+    int? port,
+  ) async {
+    final input = await showDialog<(String, int)>(
+      context: context,
+      builder: (_) => _ManualAddressDialog(
+        initialHost: host ?? '',
+        initialPort: port ?? 8787,
+      ),
+    );
+    if (input == null) return;
+    await ref
+        .read(connectionControllerProvider.notifier)
+        .retryWithHost(input.$1, input.$2);
   }
 }
 
@@ -136,11 +156,13 @@ class _ErrorView extends StatelessWidget {
   const _ErrorView({
     required this.message,
     required this.onRetry,
+    required this.onManualAddress,
     required this.onBack,
   });
 
   final String message;
   final VoidCallback onRetry;
+  final VoidCallback onManualAddress;
   final VoidCallback onBack;
 
   @override
@@ -158,6 +180,13 @@ class _ErrorView extends StatelessWidget {
             Text('Не удалось подключиться', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            Text(
+              'Если сервер в локальной сети, выключите VPN на телефоне '
+              'или укажите его LAN-адрес вручную.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
+            ),
             const SizedBox(height: 20),
             Wrap(
               spacing: 12,
@@ -165,6 +194,10 @@ class _ErrorView extends StatelessWidget {
               alignment: WrapAlignment.center,
               children: [
                 OutlinedButton(onPressed: onBack, child: const Text('Назад')),
+                OutlinedButton(
+                  onPressed: onManualAddress,
+                  child: const Text('Указать адрес'),
+                ),
                 FilledButton(
                   onPressed: onRetry,
                   child: const Text('Повторить'),
@@ -470,6 +503,99 @@ class _LiveBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ManualAddressDialog extends StatefulWidget {
+  const _ManualAddressDialog({
+    required this.initialHost,
+    required this.initialPort,
+  });
+
+  final String initialHost;
+  final int initialPort;
+
+  @override
+  State<_ManualAddressDialog> createState() => _ManualAddressDialogState();
+}
+
+class _ManualAddressDialogState extends State<_ManualAddressDialog> {
+  late final TextEditingController _host;
+  late final TextEditingController _port;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _host = TextEditingController(text: widget.initialHost);
+    _port = TextEditingController(text: '${widget.initialPort}');
+  }
+
+  @override
+  void dispose() {
+    _host.dispose();
+    _port.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final host = _host.text.trim();
+    final port = int.tryParse(_port.text.trim());
+    if (host.isEmpty) {
+      setState(() => _error = 'Введите адрес');
+      return;
+    }
+    if (port == null || port <= 0 || port > 65535) {
+      setState(() => _error = 'Некорректный порт');
+      return;
+    }
+    Navigator.of(context).pop((host, port));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Адрес сервера'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _host,
+            autofocus: true,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(
+              labelText: 'Хост или IP',
+              hintText: '192.168.1.10',
+            ),
+            onSubmitted: (_) => _submit(),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _port,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(labelText: 'Порт'),
+            onSubmitted: (_) => _submit(),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Отмена'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Подключиться')),
+      ],
     );
   }
 }

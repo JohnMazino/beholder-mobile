@@ -92,16 +92,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen>
     final servers = ref.watch(serverListProvider);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Beholder'),
-        actions: [
-          IconButton(
-            onPressed: _addServer,
-            icon: const Icon(Icons.add),
-            tooltip: 'Добавить сервер',
-          ),
-        ],
-      ),
+      appBar: AppBar(title: const Text('Beholder')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addServer,
         icon: const Icon(Icons.qr_code_scanner),
@@ -115,7 +106,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen>
         ),
         data: (items) {
           if (items.isEmpty) {
-            return _EmptyServers(onAdd: _addServer);
+            return const _EmptyServers();
           }
 
           return Scrollbar(
@@ -143,9 +134,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen>
 }
 
 class _EmptyServers extends StatelessWidget {
-  const _EmptyServers({required this.onAdd});
-
-  final VoidCallback onAdd;
+  const _EmptyServers();
 
   @override
   Widget build(BuildContext context) {
@@ -166,15 +155,9 @@ class _EmptyServers extends StatelessWidget {
             Text('Нет серверов', style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
             const Text(
-              'Добавьте сервер, отсканировав QR-код из beholder pair '
-              'или вставив payload вручную.',
+              'Нажмите «Добавить сервер» внизу и отсканируйте QR-код '
+              'из beholder pair или вставьте payload вручную.',
               textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: const Text('Добавить сервер'),
             ),
           ],
         ),
