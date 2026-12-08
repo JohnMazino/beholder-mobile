@@ -9,9 +9,14 @@ import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
 import '../dashboard/collector_issues_card.dart';
 import '../dashboard/gpu_section.dart';
+import '../dashboard/metric_sparkline.dart';
+import '../dashboard/system_screen.dart';
+import '../dashboard/top_processes_card.dart';
 import '../docker/docker_screen.dart';
 import '../docker/docker_section.dart';
 import '../history/history_section.dart';
+import '../network/network_screen.dart';
+import '../storage/storage_screen.dart';
 
 class ConnectionScreen extends ConsumerWidget {
   const ConnectionScreen({super.key});
@@ -24,6 +29,16 @@ class ConnectionScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Подключение'),
         actions: [
+          if (state is ConnectionConnected)
+            IconButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const SystemScreen()),
+                );
+              },
+              icon: const Icon(Icons.memory),
+              tooltip: 'Система',
+            ),
           if (state is ConnectionConnected || state is ConnectionError)
             IconButton(
               onPressed: () {
@@ -127,24 +142,87 @@ class _ConnectingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+    final theme = Theme.of(context);
+
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        20,
+        16,
+        16 + MediaQuery.viewPaddingOf(context).bottom,
+      ),
+      children: [
+        Row(
           children: [
-            const CircularProgressIndicator(),
-            const SizedBox(height: 20),
-            Text(
-              'Подключаемся к $host:$port',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium,
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Подключаемся к $host:$port',
+                style: theme.textTheme.titleMedium,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Проверяем сертификат и получаем первый снимок.',
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 20),
+        for (var index = 0; index < 4; index++) const _SkeletonCard(),
+      ],
+    );
+  }
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
+
+    Widget bar({double? width, double height = 10, double radius = 6}) {
+      return Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      );
+    }
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                bar(width: 36, height: 36, radius: 18),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    bar(width: 120, height: 14),
+                    const SizedBox(height: 6),
+                    bar(width: 80, height: 10),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            bar(width: double.infinity, height: 8),
             const SizedBox(height: 8),
-            const Text(
-              'Проверяем сертификат и получаем первый снимок.',
-              textAlign: TextAlign.center,
-            ),
+            bar(width: 180, height: 8),
           ],
         ),
       ),
@@ -228,7 +306,7 @@ class _ConnectedView extends StatelessWidget {
   final String host;
   final int port;
   final bool reconnecting;
-  final VoidCallback onRefresh;
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -236,186 +314,226 @@ class _ConnectedView extends StatelessWidget {
     final cpu = snapshot.cpu;
     final memory = snapshot.memory;
     final docker = snapshot.docker;
+    final sparkColor = theme.colorScheme.primary;
 
-    return Scrollbar(
-      child: ListView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          16,
-          16,
-          16 + MediaQuery.viewPaddingOf(context).bottom,
-        ),
-        children: [
-          if (reconnecting)
-            Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.errorContainer,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Соединение потеряно. Переподключаемся…',
-                      style: TextStyle(
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: Scrollbar(
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            16 + MediaQuery.viewPaddingOf(context).bottom,
+          ),
+          children: [
+            if (reconnecting)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     ),
-                  ),
-                ],
-              ),
-            ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          server.name,
-                          style: theme.textTheme.titleLarge,
-                        ),
-                      ),
-                      _LiveBadge(reconnecting: reconnecting),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text('${server.id} · $host:$port'),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(
-                        snapshot.status == 'ok'
-                            ? Icons.check_circle_outline
-                            : Icons.warning_amber_outlined,
-                        size: 18,
-                        color: snapshot.status == 'ok'
-                            ? Colors.green
-                            : theme.colorScheme.error,
-                      ),
-                      const SizedBox(width: 6),
-                      Text('Статус: ${snapshot.status}'),
-                      const Spacer(),
-                      Text(formatUptime(info.health.uptimeSec)),
-                    ],
-                  ),
-                  if (snapshot.alerts.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Chip(
-                        avatar: Icon(
-                          Icons.warning_amber_outlined,
-                          size: 16,
-                          color: theme.colorScheme.onErrorContainer,
-                        ),
-                        label: Text('${snapshot.alerts.length} алертов'),
-                        backgroundColor: theme.colorScheme.errorContainer,
-                        labelStyle: TextStyle(
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Соединение потеряно. Переподключаемся…',
+                        style: TextStyle(
                           color: theme.colorScheme.onErrorContainer,
                         ),
                       ),
                     ),
                   ],
-                ],
+                ),
+              ),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            server.name,
+                            style: theme.textTheme.titleLarge,
+                          ),
+                        ),
+                        _LiveBadge(reconnecting: reconnecting),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text('${server.id} · $host:$port'),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Icon(
+                          snapshot.status == 'ok'
+                              ? Icons.check_circle_outline
+                              : Icons.warning_amber_outlined,
+                          size: 18,
+                          color: snapshot.status == 'ok'
+                              ? Colors.green
+                              : theme.colorScheme.error,
+                        ),
+                        const SizedBox(width: 6),
+                        Text('Статус: ${snapshot.status}'),
+                        const Spacer(),
+                        Text(formatUptime(info.health.uptimeSec)),
+                      ],
+                    ),
+                    if (snapshot.alerts.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Chip(
+                          avatar: Icon(
+                            Icons.warning_amber_outlined,
+                            size: 16,
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                          label: Text('${snapshot.alerts.length} алертов'),
+                          backgroundColor: theme.colorScheme.errorContainer,
+                          labelStyle: TextStyle(
+                            color: theme.colorScheme.onErrorContainer,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          CollectorIssuesCard(status: snapshot.collectorStatus),
-          _MetricCard(
-            title: 'CPU',
-            icon: Icons.memory,
-            value: formatPercent(cpu.usagePercent),
-            progress: cpu.usagePercent / 100,
-            detail: [
-              if (cpu.tempC != null) '${cpu.tempC!.toStringAsFixed(1)}°C',
-              if (cpu.load.length == 3)
-                'load ${cpu.load.map((v) => v.toStringAsFixed(2)).join(' / ')}',
-            ].join(' · '),
-          ),
-          _MetricCard(
-            title: 'Память',
-            icon: Icons.storage,
-            value: formatPercent(memory.usedPercent),
-            progress: memory.usedPercent / 100,
-            detail:
-                '${formatBytes(memory.used)} / ${formatBytes(memory.total)}',
-          ),
-          _MetricCard(
-            title: 'Диски',
-            icon: Icons.dns_outlined,
-            value: formatPercent(snapshot.maxDiskUsedPercent),
-            progress: snapshot.maxDiskUsedPercent / 100,
-            detail: snapshot.disks
-                .map(
-                  (disk) => '${disk.mount} ${formatPercent(disk.usedPercent)}',
-                )
-                .join(' · '),
-          ),
-          _MetricCard(
-            title: 'Сеть',
-            icon: Icons.swap_vert,
-            value:
-                '↓ ${formatRate(snapshot.totalNetworkRxPerSec)}  ↑ ${formatRate(snapshot.totalNetworkTxPerSec)}',
-            detail: 'Суммарно по интерфейсам',
-          ),
-          GpuSection(gpus: snapshot.gpus),
-          DockerSection(
-            docker: docker,
-            onOpen: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const DockerScreen()),
-              );
-            },
-          ),
-          const SizedBox(height: 8),
-          HistorySection(serverId: server.id, refreshKey: snapshot.timestamp),
-          if (snapshot.alerts.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text('Алерты', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            ...snapshot.alerts.map(
-              (alert) => ListTile(
-                dense: true,
-                leading: Icon(
-                  alert.level == 'critical'
-                      ? Icons.error_outline
-                      : Icons.warning_amber_outlined,
-                  color: alert.level == 'critical'
-                      ? theme.colorScheme.error
-                      : Colors.orange,
-                ),
-                title: Text(alert.metric),
-                subtitle: Text(alert.message),
+            const SizedBox(height: 12),
+            CollectorIssuesCard(status: snapshot.collectorStatus),
+            _MetricCard(
+              title: 'CPU',
+              icon: Icons.memory,
+              value: formatPercent(cpu.usagePercent),
+              progress: cpu.usagePercent / 100,
+              detail: [
+                if (cpu.tempC != null) '${cpu.tempC!.toStringAsFixed(1)}°C',
+                if (cpu.load.length == 3)
+                  'load ${cpu.load.map((v) => v.toStringAsFixed(2)).join(' / ')}',
+                if (cpu.perCore.isNotEmpty) '${cpu.perCore.length} ядер',
+              ].join(' · '),
+              footer: MetricSparkline(
+                value: cpu.usagePercent,
+                timestamp: snapshot.timestamp,
+                color: sparkColor,
+                maxValue: 100,
               ),
+            ),
+            _MetricCard(
+              title: 'Память',
+              icon: Icons.storage,
+              value: formatPercent(memory.usedPercent),
+              progress: memory.usedPercent / 100,
+              detail:
+                  '${formatBytes(memory.used)} / ${formatBytes(memory.total)}'
+                  '${memory.swapTotal > 0 ? ' · swap ${formatPercent(memory.swapPercent)}' : ''}',
+              footer: MetricSparkline(
+                value: memory.usedPercent,
+                timestamp: snapshot.timestamp,
+                color: const Color(0xFF3B82F6),
+                maxValue: 100,
+              ),
+            ),
+            _MetricCard(
+              title: 'Диски',
+              icon: Icons.dns_outlined,
+              value: formatPercent(snapshot.maxDiskUsedPercent),
+              progress: snapshot.maxDiskUsedPercent / 100,
+              detail: snapshot.disks
+                  .map(
+                    (disk) =>
+                        '${disk.mount} ${formatPercent(disk.usedPercent)}',
+                  )
+                  .join(' · '),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const StorageScreen(),
+                  ),
+                );
+              },
+            ),
+            _MetricCard(
+              title: 'Сеть',
+              icon: Icons.swap_vert,
+              value:
+                  '↓ ${formatRate(snapshot.totalNetworkRxPerSec)}  ↑ ${formatRate(snapshot.totalNetworkTxPerSec)}',
+              detail: 'Суммарно по интерфейсам',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const NetworkScreen(),
+                  ),
+                );
+              },
+              footer: MetricSparkline(
+                value: snapshot.totalNetworkRxPerSec.toDouble(),
+                timestamp: snapshot.timestamp,
+                color: const Color(0xFF10B981),
+              ),
+            ),
+            TopProcessesCard(processes: snapshot.processes),
+            GpuSection(gpus: snapshot.gpus),
+            DockerSection(
+              docker: docker,
+              onOpen: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const DockerScreen()),
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            HistorySection(serverId: server.id, refreshKey: snapshot.timestamp),
+            if (snapshot.alerts.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text('Алерты', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              ...snapshot.alerts.map(
+                (alert) => ListTile(
+                  dense: true,
+                  leading: Icon(
+                    alert.level == 'critical'
+                        ? Icons.error_outline
+                        : Icons.warning_amber_outlined,
+                    color: alert.level == 'critical'
+                        ? theme.colorScheme.error
+                        : Colors.orange,
+                  ),
+                  title: Text(alert.metric),
+                  subtitle: Text(alert.message),
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onRefresh,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Обновить'),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Метрики обновляются в реальном времени по WebSocket. '
+              'История хранится 30 дней, графики — в блоке «История».',
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
             ),
           ],
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: onRefresh,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Обновить'),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Метрики обновляются в реальном времени по WebSocket. '
-            'История хранится 30 дней, графики — в блоке «История».',
-            style: theme.textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -428,6 +546,8 @@ class _MetricCard extends StatelessWidget {
     required this.value,
     this.detail = '',
     this.progress,
+    this.footer,
+    this.onTap,
   });
 
   final String title;
@@ -435,36 +555,48 @@ class _MetricCard extends StatelessWidget {
   final String value;
   final String detail;
   final double? progress;
+  final Widget? footer;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final hasDetail = detail.isNotEmpty || progress != null;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: hasDetail
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 12, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  if (detail.isNotEmpty) Text(detail),
-                  if (progress != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: LinearProgressIndicator(
-                        value: progress!.clamp(0, 1).toDouble(),
-                      ),
-                    ),
+                  Icon(icon),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(title, style: theme.textTheme.titleMedium),
+                  ),
+                  Text(value, style: theme.textTheme.titleMedium),
+                  if (onTap != null) const Icon(Icons.chevron_right, size: 20),
                 ],
-              )
-            : null,
-        trailing: Text(
-          value,
-          style: theme.textTheme.titleMedium,
-          textAlign: TextAlign.right,
+              ),
+              if (detail.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(detail, style: theme.textTheme.bodySmall),
+              ],
+              if (progress != null) ...[
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: progress!.clamp(0, 1).toDouble(),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ],
+              if (footer != null) ...[const SizedBox(height: 6), footer!],
+            ],
+          ),
         ),
       ),
     );

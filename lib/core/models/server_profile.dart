@@ -9,6 +9,7 @@ class ServerProfile {
     required this.serverVersion,
     required this.fingerprintHex,
     required this.createdAt,
+    this.customName = '',
     this.publicHost = '',
     this.mdnsName = '',
     this.lastSeen,
@@ -19,6 +20,7 @@ class ServerProfile {
     return ServerProfile(
       id: record.id,
       name: record.name,
+      customName: record.customName,
       host: record.host,
       port: record.port,
       publicHost: record.publicHost,
@@ -33,6 +35,7 @@ class ServerProfile {
 
   final String id;
   final String name;
+  final String customName;
   final String host;
   final int port;
   final String publicHost;
@@ -44,4 +47,6 @@ class ServerProfile {
   final bool selected;
 
   String get address => '$host:$port';
+
+  String get displayName => customName.isNotEmpty ? customName : name;
 }

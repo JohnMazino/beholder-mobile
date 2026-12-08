@@ -6,6 +6,16 @@
 - Manual server address entry when the QR host is unreachable (VPN/CGNAT).
 - Single "add server" action on the server list.
 - Clearer host-lookup and timeout hints.
+- Dashboard: top processes by CPU/RAM and sparklines for CPU, RAM and network.
+- System screen: host details, per-core CPU, RAM/swap, fans, power, RAID/ZFS
+  and systemd services.
+- Storage screen: disks, inodes, disk I/O and SMART.
+- Network screen: per-interface rates, totals, errors and drops.
+- History: CPU/RAM/swap/disk/network/GPU selector and 15m/12h ranges.
+- Settings: light/dark/system theme, server rename/address editing and history
+  cleanup.
+- Pull-to-refresh and skeleton loading.
+- Database schema v3: custom server names, swap samples and app settings.
 
 ## 0.1.0 — M4
 

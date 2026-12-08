@@ -125,6 +125,7 @@ class ServerRepository {
             timestamp: snapshot.timestamp.toUtc(),
             cpuPercent: snapshot.cpu.usagePercent,
             memPercent: snapshot.memory.usedPercent,
+            swapPercent: Value(snapshot.memory.swapPercent),
             diskPercent: snapshot.maxDiskUsedPercent,
             netRxPerSec: snapshot.totalNetworkRxPerSec,
             netTxPerSec: snapshot.totalNetworkTxPerSec,
@@ -170,6 +171,7 @@ class ServerRepository {
         .customSelect(
           'SELECT CAST(timestamp / ? AS INTEGER) * ? AS bucket, '
           'AVG(cpu_percent) AS cpu, AVG(mem_percent) AS mem, '
+          'AVG(swap_percent) AS swap, '
           'AVG(disk_percent) AS disk, AVG(net_rx_per_sec) AS rx, '
           'AVG(net_tx_per_sec) AS tx, AVG(gpu_percent) AS gpu '
           'FROM sample_records '
@@ -193,6 +195,7 @@ class ServerRepository {
             ),
             cpuPercent: row.read<double?>('cpu') ?? 0,
             memPercent: row.read<double?>('mem') ?? 0,
+            swapPercent: row.read<double?>('swap') ?? 0,
             diskPercent: row.read<double?>('disk') ?? 0,
             netRxPerSec: row.read<double?>('rx') ?? 0,
             netTxPerSec: row.read<double?>('tx') ?? 0,
@@ -213,5 +216,29 @@ class ServerRepository {
     return (_db.update(_db.serverRecords)
           ..where((table) => table.id.equals(id)))
         .write(ServerRecordsCompanion(lastSeen: Value(timestamp.toUtc())));
+  }
+
+  Future<void> renameServer(String id, String customName) {
+    return (_db.update(_db.serverRecords)
+          ..where((table) => table.id.equals(id)))
+        .write(ServerRecordsCompanion(customName: Value(customName.trim())));
+  }
+
+  Future<void> updateServerAddress(
+    String id, {
+    required String host,
+    required int port,
+  }) {
+    return (_db.update(
+      _db.serverRecords,
+    )..where((table) => table.id.equals(id))).write(
+      ServerRecordsCompanion(host: Value(host.trim()), port: Value(port)),
+    );
+  }
+
+  Future<void> clearSamples(String serverId) {
+    return (_db.delete(
+      _db.sampleRecords,
+    )..where((table) => table.serverId.equals(serverId))).go();
   }
 }

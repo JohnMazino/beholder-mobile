@@ -27,6 +27,18 @@ class $ServerRecordsTable extends ServerRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _customNameMeta = const VerificationMeta(
+    'customName',
+  );
+  @override
+  late final GeneratedColumn<String> customName = GeneratedColumn<String>(
+    'custom_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _hostMeta = const VerificationMeta('host');
   @override
   late final GeneratedColumn<String> host = GeneratedColumn<String>(
@@ -133,6 +145,7 @@ class $ServerRecordsTable extends ServerRecords
   List<GeneratedColumn> get $columns => [
     id,
     name,
+    customName,
     host,
     port,
     publicHost,
@@ -167,6 +180,12 @@ class $ServerRecordsTable extends ServerRecords
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('custom_name')) {
+      context.handle(
+        _customNameMeta,
+        customName.isAcceptableOrUnknown(data['custom_name']!, _customNameMeta),
+      );
     }
     if (data.containsKey('host')) {
       context.handle(
@@ -253,6 +272,10 @@ class $ServerRecordsTable extends ServerRecords
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      customName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}custom_name'],
+      )!,
       host: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}host'],
@@ -301,6 +324,7 @@ class $ServerRecordsTable extends ServerRecords
 class ServerRecord extends DataClass implements Insertable<ServerRecord> {
   final String id;
   final String name;
+  final String customName;
   final String host;
   final int port;
   final String publicHost;
@@ -313,6 +337,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
   const ServerRecord({
     required this.id,
     required this.name,
+    required this.customName,
     required this.host,
     required this.port,
     required this.publicHost,
@@ -328,6 +353,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    map['custom_name'] = Variable<String>(customName);
     map['host'] = Variable<String>(host);
     map['port'] = Variable<int>(port);
     map['public_host'] = Variable<String>(publicHost);
@@ -346,6 +372,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     return ServerRecordsCompanion(
       id: Value(id),
       name: Value(name),
+      customName: Value(customName),
       host: Value(host),
       port: Value(port),
       publicHost: Value(publicHost),
@@ -368,6 +395,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     return ServerRecord(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      customName: serializer.fromJson<String>(json['customName']),
       host: serializer.fromJson<String>(json['host']),
       port: serializer.fromJson<int>(json['port']),
       publicHost: serializer.fromJson<String>(json['publicHost']),
@@ -385,6 +413,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'customName': serializer.toJson<String>(customName),
       'host': serializer.toJson<String>(host),
       'port': serializer.toJson<int>(port),
       'publicHost': serializer.toJson<String>(publicHost),
@@ -400,6 +429,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
   ServerRecord copyWith({
     String? id,
     String? name,
+    String? customName,
     String? host,
     int? port,
     String? publicHost,
@@ -412,6 +442,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
   }) => ServerRecord(
     id: id ?? this.id,
     name: name ?? this.name,
+    customName: customName ?? this.customName,
     host: host ?? this.host,
     port: port ?? this.port,
     publicHost: publicHost ?? this.publicHost,
@@ -426,6 +457,9 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     return ServerRecord(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      customName: data.customName.present
+          ? data.customName.value
+          : this.customName,
       host: data.host.present ? data.host.value : this.host,
       port: data.port.present ? data.port.value : this.port,
       publicHost: data.publicHost.present
@@ -449,6 +483,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
     return (StringBuffer('ServerRecord(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('customName: $customName, ')
           ..write('host: $host, ')
           ..write('port: $port, ')
           ..write('publicHost: $publicHost, ')
@@ -466,6 +501,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
   int get hashCode => Object.hash(
     id,
     name,
+    customName,
     host,
     port,
     publicHost,
@@ -482,6 +518,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
       (other is ServerRecord &&
           other.id == this.id &&
           other.name == this.name &&
+          other.customName == this.customName &&
           other.host == this.host &&
           other.port == this.port &&
           other.publicHost == this.publicHost &&
@@ -496,6 +533,7 @@ class ServerRecord extends DataClass implements Insertable<ServerRecord> {
 class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String> customName;
   final Value<String> host;
   final Value<int> port;
   final Value<String> publicHost;
@@ -509,6 +547,7 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
   const ServerRecordsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.customName = const Value.absent(),
     this.host = const Value.absent(),
     this.port = const Value.absent(),
     this.publicHost = const Value.absent(),
@@ -523,6 +562,7 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
   ServerRecordsCompanion.insert({
     required String id,
     required String name,
+    this.customName = const Value.absent(),
     required String host,
     required int port,
     this.publicHost = const Value.absent(),
@@ -542,6 +582,7 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
   static Insertable<ServerRecord> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? customName,
     Expression<String>? host,
     Expression<int>? port,
     Expression<String>? publicHost,
@@ -556,6 +597,7 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (customName != null) 'custom_name': customName,
       if (host != null) 'host': host,
       if (port != null) 'port': port,
       if (publicHost != null) 'public_host': publicHost,
@@ -572,6 +614,7 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
   ServerRecordsCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
+    Value<String>? customName,
     Value<String>? host,
     Value<int>? port,
     Value<String>? publicHost,
@@ -586,6 +629,7 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     return ServerRecordsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      customName: customName ?? this.customName,
       host: host ?? this.host,
       port: port ?? this.port,
       publicHost: publicHost ?? this.publicHost,
@@ -607,6 +651,9 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (customName.present) {
+      map['custom_name'] = Variable<String>(customName.value);
     }
     if (host.present) {
       map['host'] = Variable<String>(host.value);
@@ -646,6 +693,7 @@ class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
     return (StringBuffer('ServerRecordsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('customName: $customName, ')
           ..write('host: $host, ')
           ..write('port: $port, ')
           ..write('publicHost: $publicHost, ')
@@ -727,6 +775,18 @@ class $SampleRecordsTable extends SampleRecords
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _swapPercentMeta = const VerificationMeta(
+    'swapPercent',
+  );
+  @override
+  late final GeneratedColumn<double> swapPercent = GeneratedColumn<double>(
+    'swap_percent',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _diskPercentMeta = const VerificationMeta(
     'diskPercent',
   );
@@ -798,6 +858,7 @@ class $SampleRecordsTable extends SampleRecords
     timestamp,
     cpuPercent,
     memPercent,
+    swapPercent,
     diskPercent,
     netRxPerSec,
     netTxPerSec,
@@ -851,6 +912,15 @@ class $SampleRecordsTable extends SampleRecords
       );
     } else if (isInserting) {
       context.missing(_memPercentMeta);
+    }
+    if (data.containsKey('swap_percent')) {
+      context.handle(
+        _swapPercentMeta,
+        swapPercent.isAcceptableOrUnknown(
+          data['swap_percent']!,
+          _swapPercentMeta,
+        ),
+      );
     }
     if (data.containsKey('disk_percent')) {
       context.handle(
@@ -934,6 +1004,10 @@ class $SampleRecordsTable extends SampleRecords
         DriftSqlType.double,
         data['${effectivePrefix}mem_percent'],
       )!,
+      swapPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}swap_percent'],
+      )!,
       diskPercent: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}disk_percent'],
@@ -973,6 +1047,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
   final DateTime timestamp;
   final double cpuPercent;
   final double memPercent;
+  final double swapPercent;
   final double diskPercent;
   final double netRxPerSec;
   final double netTxPerSec;
@@ -985,6 +1060,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
     required this.timestamp,
     required this.cpuPercent,
     required this.memPercent,
+    required this.swapPercent,
     required this.diskPercent,
     required this.netRxPerSec,
     required this.netTxPerSec,
@@ -1000,6 +1076,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
     map['timestamp'] = Variable<DateTime>(timestamp);
     map['cpu_percent'] = Variable<double>(cpuPercent);
     map['mem_percent'] = Variable<double>(memPercent);
+    map['swap_percent'] = Variable<double>(swapPercent);
     map['disk_percent'] = Variable<double>(diskPercent);
     map['net_rx_per_sec'] = Variable<double>(netRxPerSec);
     map['net_tx_per_sec'] = Variable<double>(netTxPerSec);
@@ -1020,6 +1097,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
       timestamp: Value(timestamp),
       cpuPercent: Value(cpuPercent),
       memPercent: Value(memPercent),
+      swapPercent: Value(swapPercent),
       diskPercent: Value(diskPercent),
       netRxPerSec: Value(netRxPerSec),
       netTxPerSec: Value(netTxPerSec),
@@ -1044,6 +1122,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
       timestamp: serializer.fromJson<DateTime>(json['timestamp']),
       cpuPercent: serializer.fromJson<double>(json['cpuPercent']),
       memPercent: serializer.fromJson<double>(json['memPercent']),
+      swapPercent: serializer.fromJson<double>(json['swapPercent']),
       diskPercent: serializer.fromJson<double>(json['diskPercent']),
       netRxPerSec: serializer.fromJson<double>(json['netRxPerSec']),
       netTxPerSec: serializer.fromJson<double>(json['netTxPerSec']),
@@ -1061,6 +1140,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
       'timestamp': serializer.toJson<DateTime>(timestamp),
       'cpuPercent': serializer.toJson<double>(cpuPercent),
       'memPercent': serializer.toJson<double>(memPercent),
+      'swapPercent': serializer.toJson<double>(swapPercent),
       'diskPercent': serializer.toJson<double>(diskPercent),
       'netRxPerSec': serializer.toJson<double>(netRxPerSec),
       'netTxPerSec': serializer.toJson<double>(netTxPerSec),
@@ -1076,6 +1156,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
     DateTime? timestamp,
     double? cpuPercent,
     double? memPercent,
+    double? swapPercent,
     double? diskPercent,
     double? netRxPerSec,
     double? netTxPerSec,
@@ -1088,6 +1169,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
     timestamp: timestamp ?? this.timestamp,
     cpuPercent: cpuPercent ?? this.cpuPercent,
     memPercent: memPercent ?? this.memPercent,
+    swapPercent: swapPercent ?? this.swapPercent,
     diskPercent: diskPercent ?? this.diskPercent,
     netRxPerSec: netRxPerSec ?? this.netRxPerSec,
     netTxPerSec: netTxPerSec ?? this.netTxPerSec,
@@ -1106,6 +1188,9 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
       memPercent: data.memPercent.present
           ? data.memPercent.value
           : this.memPercent,
+      swapPercent: data.swapPercent.present
+          ? data.swapPercent.value
+          : this.swapPercent,
       diskPercent: data.diskPercent.present
           ? data.diskPercent.value
           : this.diskPercent,
@@ -1131,6 +1216,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
           ..write('timestamp: $timestamp, ')
           ..write('cpuPercent: $cpuPercent, ')
           ..write('memPercent: $memPercent, ')
+          ..write('swapPercent: $swapPercent, ')
           ..write('diskPercent: $diskPercent, ')
           ..write('netRxPerSec: $netRxPerSec, ')
           ..write('netTxPerSec: $netTxPerSec, ')
@@ -1148,6 +1234,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
     timestamp,
     cpuPercent,
     memPercent,
+    swapPercent,
     diskPercent,
     netRxPerSec,
     netTxPerSec,
@@ -1164,6 +1251,7 @@ class SampleRecord extends DataClass implements Insertable<SampleRecord> {
           other.timestamp == this.timestamp &&
           other.cpuPercent == this.cpuPercent &&
           other.memPercent == this.memPercent &&
+          other.swapPercent == this.swapPercent &&
           other.diskPercent == this.diskPercent &&
           other.netRxPerSec == this.netRxPerSec &&
           other.netTxPerSec == this.netTxPerSec &&
@@ -1178,6 +1266,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
   final Value<DateTime> timestamp;
   final Value<double> cpuPercent;
   final Value<double> memPercent;
+  final Value<double> swapPercent;
   final Value<double> diskPercent;
   final Value<double> netRxPerSec;
   final Value<double> netTxPerSec;
@@ -1190,6 +1279,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
     this.timestamp = const Value.absent(),
     this.cpuPercent = const Value.absent(),
     this.memPercent = const Value.absent(),
+    this.swapPercent = const Value.absent(),
     this.diskPercent = const Value.absent(),
     this.netRxPerSec = const Value.absent(),
     this.netTxPerSec = const Value.absent(),
@@ -1203,6 +1293,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
     required DateTime timestamp,
     required double cpuPercent,
     required double memPercent,
+    this.swapPercent = const Value.absent(),
     required double diskPercent,
     required double netRxPerSec,
     required double netTxPerSec,
@@ -1223,6 +1314,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
     Expression<DateTime>? timestamp,
     Expression<double>? cpuPercent,
     Expression<double>? memPercent,
+    Expression<double>? swapPercent,
     Expression<double>? diskPercent,
     Expression<double>? netRxPerSec,
     Expression<double>? netTxPerSec,
@@ -1236,6 +1328,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
       if (timestamp != null) 'timestamp': timestamp,
       if (cpuPercent != null) 'cpu_percent': cpuPercent,
       if (memPercent != null) 'mem_percent': memPercent,
+      if (swapPercent != null) 'swap_percent': swapPercent,
       if (diskPercent != null) 'disk_percent': diskPercent,
       if (netRxPerSec != null) 'net_rx_per_sec': netRxPerSec,
       if (netTxPerSec != null) 'net_tx_per_sec': netTxPerSec,
@@ -1251,6 +1344,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
     Value<DateTime>? timestamp,
     Value<double>? cpuPercent,
     Value<double>? memPercent,
+    Value<double>? swapPercent,
     Value<double>? diskPercent,
     Value<double>? netRxPerSec,
     Value<double>? netTxPerSec,
@@ -1264,6 +1358,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
       timestamp: timestamp ?? this.timestamp,
       cpuPercent: cpuPercent ?? this.cpuPercent,
       memPercent: memPercent ?? this.memPercent,
+      swapPercent: swapPercent ?? this.swapPercent,
       diskPercent: diskPercent ?? this.diskPercent,
       netRxPerSec: netRxPerSec ?? this.netRxPerSec,
       netTxPerSec: netTxPerSec ?? this.netTxPerSec,
@@ -1290,6 +1385,9 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
     }
     if (memPercent.present) {
       map['mem_percent'] = Variable<double>(memPercent.value);
+    }
+    if (swapPercent.present) {
+      map['swap_percent'] = Variable<double>(swapPercent.value);
     }
     if (diskPercent.present) {
       map['disk_percent'] = Variable<double>(diskPercent.value);
@@ -1320,6 +1418,7 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
           ..write('timestamp: $timestamp, ')
           ..write('cpuPercent: $cpuPercent, ')
           ..write('memPercent: $memPercent, ')
+          ..write('swapPercent: $swapPercent, ')
           ..write('diskPercent: $diskPercent, ')
           ..write('netRxPerSec: $netRxPerSec, ')
           ..write('netTxPerSec: $netTxPerSec, ')
@@ -1331,11 +1430,222 @@ class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
   }
 }
 
+class $SettingsRecordsTable extends SettingsRecords
+    with TableInfo<$SettingsRecordsTable, SettingsRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SettingsRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _valueMeta = const VerificationMeta('value');
+  @override
+  late final GeneratedColumn<String> value = GeneratedColumn<String>(
+    'value',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [key, value];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'settings_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SettingsRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('key')) {
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_keyMeta);
+    }
+    if (data.containsKey('value')) {
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_valueMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {key};
+  @override
+  SettingsRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SettingsRecord(
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
+      value: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}value'],
+      )!,
+    );
+  }
+
+  @override
+  $SettingsRecordsTable createAlias(String alias) {
+    return $SettingsRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class SettingsRecord extends DataClass implements Insertable<SettingsRecord> {
+  final String key;
+  final String value;
+  const SettingsRecord({required this.key, required this.value});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['key'] = Variable<String>(key);
+    map['value'] = Variable<String>(value);
+    return map;
+  }
+
+  SettingsRecordsCompanion toCompanion(bool nullToAbsent) {
+    return SettingsRecordsCompanion(key: Value(key), value: Value(value));
+  }
+
+  factory SettingsRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SettingsRecord(
+      key: serializer.fromJson<String>(json['key']),
+      value: serializer.fromJson<String>(json['value']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'key': serializer.toJson<String>(key),
+      'value': serializer.toJson<String>(value),
+    };
+  }
+
+  SettingsRecord copyWith({String? key, String? value}) =>
+      SettingsRecord(key: key ?? this.key, value: value ?? this.value);
+  SettingsRecord copyWithCompanion(SettingsRecordsCompanion data) {
+    return SettingsRecord(
+      key: data.key.present ? data.key.value : this.key,
+      value: data.value.present ? data.value.value : this.value,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsRecord(')
+          ..write('key: $key, ')
+          ..write('value: $value')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(key, value);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SettingsRecord &&
+          other.key == this.key &&
+          other.value == this.value);
+}
+
+class SettingsRecordsCompanion extends UpdateCompanion<SettingsRecord> {
+  final Value<String> key;
+  final Value<String> value;
+  final Value<int> rowid;
+  const SettingsRecordsCompanion({
+    this.key = const Value.absent(),
+    this.value = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SettingsRecordsCompanion.insert({
+    required String key,
+    required String value,
+    this.rowid = const Value.absent(),
+  }) : key = Value(key),
+       value = Value(value);
+  static Insertable<SettingsRecord> custom({
+    Expression<String>? key,
+    Expression<String>? value,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (key != null) 'key': key,
+      if (value != null) 'value': value,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SettingsRecordsCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
+    return SettingsRecordsCompanion(
+      key: key ?? this.key,
+      value: value ?? this.value,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (value.present) {
+      map['value'] = Variable<String>(value.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SettingsRecordsCompanion(')
+          ..write('key: $key, ')
+          ..write('value: $value, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $ServerRecordsTable serverRecords = $ServerRecordsTable(this);
   late final $SampleRecordsTable sampleRecords = $SampleRecordsTable(this);
+  late final $SettingsRecordsTable settingsRecords = $SettingsRecordsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1343,6 +1653,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     serverRecords,
     sampleRecords,
+    settingsRecords,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1360,6 +1671,7 @@ typedef $$ServerRecordsTableCreateCompanionBuilder =
     ServerRecordsCompanion Function({
       required String id,
       required String name,
+      Value<String> customName,
       required String host,
       required int port,
       Value<String> publicHost,
@@ -1375,6 +1687,7 @@ typedef $$ServerRecordsTableUpdateCompanionBuilder =
     ServerRecordsCompanion Function({
       Value<String> id,
       Value<String> name,
+      Value<String> customName,
       Value<String> host,
       Value<int> port,
       Value<String> publicHost,
@@ -1430,6 +1743,11 @@ class $$ServerRecordsTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get customName => $composableBuilder(
+    column: $table.customName,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1523,6 +1841,11 @@ class $$ServerRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get host => $composableBuilder(
     column: $table.host,
     builder: (column) => ColumnOrderings(column),
@@ -1583,6 +1906,11 @@ class $$ServerRecordsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get customName => $composableBuilder(
+    column: $table.customName,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get host =>
       $composableBuilder(column: $table.host, builder: (column) => column);
@@ -1673,6 +2001,7 @@ class $$ServerRecordsTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String> customName = const Value.absent(),
                 Value<String> host = const Value.absent(),
                 Value<int> port = const Value.absent(),
                 Value<String> publicHost = const Value.absent(),
@@ -1686,6 +2015,7 @@ class $$ServerRecordsTableTableManager
               }) => ServerRecordsCompanion(
                 id: id,
                 name: name,
+                customName: customName,
                 host: host,
                 port: port,
                 publicHost: publicHost,
@@ -1701,6 +2031,7 @@ class $$ServerRecordsTableTableManager
               ({
                 required String id,
                 required String name,
+                Value<String> customName = const Value.absent(),
                 required String host,
                 required int port,
                 Value<String> publicHost = const Value.absent(),
@@ -1714,6 +2045,7 @@ class $$ServerRecordsTableTableManager
               }) => ServerRecordsCompanion.insert(
                 id: id,
                 name: name,
+                customName: customName,
                 host: host,
                 port: port,
                 publicHost: publicHost,
@@ -1791,6 +2123,7 @@ typedef $$SampleRecordsTableCreateCompanionBuilder =
       required DateTime timestamp,
       required double cpuPercent,
       required double memPercent,
+      Value<double> swapPercent,
       required double diskPercent,
       required double netRxPerSec,
       required double netTxPerSec,
@@ -1805,6 +2138,7 @@ typedef $$SampleRecordsTableUpdateCompanionBuilder =
       Value<DateTime> timestamp,
       Value<double> cpuPercent,
       Value<double> memPercent,
+      Value<double> swapPercent,
       Value<double> diskPercent,
       Value<double> netRxPerSec,
       Value<double> netTxPerSec,
@@ -1866,6 +2200,11 @@ class $$SampleRecordsTableFilterComposer
 
   ColumnFilters<double> get memPercent => $composableBuilder(
     column: $table.memPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get swapPercent => $composableBuilder(
+    column: $table.swapPercent,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1952,6 +2291,11 @@ class $$SampleRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get swapPercent => $composableBuilder(
+    column: $table.swapPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get diskPercent => $composableBuilder(
     column: $table.diskPercent,
     builder: (column) => ColumnOrderings(column),
@@ -2028,6 +2372,11 @@ class $$SampleRecordsTableAnnotationComposer
 
   GeneratedColumn<double> get memPercent => $composableBuilder(
     column: $table.memPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get swapPercent => $composableBuilder(
+    column: $table.swapPercent,
     builder: (column) => column,
   );
 
@@ -2114,6 +2463,7 @@ class $$SampleRecordsTableTableManager
                 Value<DateTime> timestamp = const Value.absent(),
                 Value<double> cpuPercent = const Value.absent(),
                 Value<double> memPercent = const Value.absent(),
+                Value<double> swapPercent = const Value.absent(),
                 Value<double> diskPercent = const Value.absent(),
                 Value<double> netRxPerSec = const Value.absent(),
                 Value<double> netTxPerSec = const Value.absent(),
@@ -2126,6 +2476,7 @@ class $$SampleRecordsTableTableManager
                 timestamp: timestamp,
                 cpuPercent: cpuPercent,
                 memPercent: memPercent,
+                swapPercent: swapPercent,
                 diskPercent: diskPercent,
                 netRxPerSec: netRxPerSec,
                 netTxPerSec: netTxPerSec,
@@ -2140,6 +2491,7 @@ class $$SampleRecordsTableTableManager
                 required DateTime timestamp,
                 required double cpuPercent,
                 required double memPercent,
+                Value<double> swapPercent = const Value.absent(),
                 required double diskPercent,
                 required double netRxPerSec,
                 required double netTxPerSec,
@@ -2152,6 +2504,7 @@ class $$SampleRecordsTableTableManager
                 timestamp: timestamp,
                 cpuPercent: cpuPercent,
                 memPercent: memPercent,
+                swapPercent: swapPercent,
                 diskPercent: diskPercent,
                 netRxPerSec: netRxPerSec,
                 netTxPerSec: netTxPerSec,
@@ -2224,6 +2577,159 @@ typedef $$SampleRecordsTableProcessedTableManager =
       SampleRecord,
       PrefetchHooks Function({bool serverId})
     >;
+typedef $$SettingsRecordsTableCreateCompanionBuilder =
+    SettingsRecordsCompanion Function({
+      required String key,
+      required String value,
+      Value<int> rowid,
+    });
+typedef $$SettingsRecordsTableUpdateCompanionBuilder =
+    SettingsRecordsCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<int> rowid,
+    });
+
+class $$SettingsRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $SettingsRecordsTable> {
+  $$SettingsRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SettingsRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SettingsRecordsTable> {
+  $$SettingsRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SettingsRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SettingsRecordsTable> {
+  $$SettingsRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get value =>
+      $composableBuilder(column: $table.value, builder: (column) => column);
+}
+
+class $$SettingsRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SettingsRecordsTable,
+          SettingsRecord,
+          $$SettingsRecordsTableFilterComposer,
+          $$SettingsRecordsTableOrderingComposer,
+          $$SettingsRecordsTableAnnotationComposer,
+          $$SettingsRecordsTableCreateCompanionBuilder,
+          $$SettingsRecordsTableUpdateCompanionBuilder,
+          (
+            SettingsRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $SettingsRecordsTable,
+              SettingsRecord
+            >,
+          ),
+          SettingsRecord,
+          PrefetchHooks Function()
+        > {
+  $$SettingsRecordsTableTableManager(
+    _$AppDatabase db,
+    $SettingsRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SettingsRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SettingsRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SettingsRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> key = const Value.absent(),
+            Value<String> value = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) => SettingsRecordsCompanion(key: key, value: value, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => SettingsRecordsCompanion.insert(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SettingsRecordsTable, SettingsRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SettingsRecordsTable,
+                    SettingsRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SettingsRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SettingsRecordsTable,
+      SettingsRecord,
+      $$SettingsRecordsTableFilterComposer,
+      $$SettingsRecordsTableOrderingComposer,
+      $$SettingsRecordsTableAnnotationComposer,
+      $$SettingsRecordsTableCreateCompanionBuilder,
+      $$SettingsRecordsTableUpdateCompanionBuilder,
+      (
+        SettingsRecord,
+        BaseReferences<_$AppDatabase, $SettingsRecordsTable, SettingsRecord>,
+      ),
+      SettingsRecord,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2232,4 +2738,6 @@ class $AppDatabaseManager {
       $$ServerRecordsTableTableManager(_db, _db.serverRecords);
   $$SampleRecordsTableTableManager get sampleRecords =>
       $$SampleRecordsTableTableManager(_db, _db.sampleRecords);
+  $$SettingsRecordsTableTableManager get settingsRecords =>
+      $$SettingsRecordsTableTableManager(_db, _db.settingsRecords);
 }

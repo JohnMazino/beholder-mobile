@@ -38,7 +38,24 @@ and history charts are implemented.
   - on-demand logs with 100/500/1000 line tail;
   - GPU section with per-GPU busy/temp/VRAM;
   - collector issues card and alert count.
-- Next: release polish, CI, icons/splash, Android signing.
+- Dashboard depth (M5):
+  - top processes by CPU or RAM;
+  - CPU/RAM/network sparklines;
+  - pull-to-refresh and skeleton loading;
+  - dedicated storage screen (disks, inodes, I/O, SMART);
+  - dedicated network screen (interfaces, rates, errors/drops);
+  - system screen (host info, per-core CPU, RAM/swap, fans, power,
+    RAID/ZFS, systemd services).
+- History:
+  - metric selector: CPU, RAM, swap, disk, network, GPU;
+  - 15m / 1h / 6h / 12h / 24h / 7d / 30d ranges;
+  - network chart with separate rx/tx series.
+- Settings:
+  - light/dark/system theme;
+  - rename a server and edit its address;
+  - clear stored history;
+  - app/protocol info.
+- Next: release polish, icons/splash, Android signing.
 - Target protocol: pairing payload v2 + snapshot schema v2 from
   [`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).
 

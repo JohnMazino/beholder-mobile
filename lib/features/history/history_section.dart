@@ -6,8 +6,10 @@ import '../../core/models/history_point.dart';
 import 'history_chart.dart';
 
 enum HistoryRange {
+  fifteenMinutes('15м', Duration(minutes: 15)),
   hour('1ч', Duration(hours: 1)),
   sixHours('6ч', Duration(hours: 6)),
+  twelveHours('12ч', Duration(hours: 12)),
   day('24ч', Duration(days: 1)),
   week('7д', Duration(days: 7)),
   month('30д', Duration(days: 30));
@@ -34,6 +36,7 @@ class HistorySection extends ConsumerStatefulWidget {
 
 class _HistorySectionState extends ConsumerState<HistorySection> {
   HistoryRange _range = HistoryRange.day;
+  HistoryMetric _metric = HistoryMetric.cpu;
   Future<List<HistoryPoint>>? _future;
   DateTime? _lastLoadAt;
 
@@ -82,6 +85,11 @@ class _HistorySectionState extends ConsumerState<HistorySection> {
     });
   }
 
+  void _setMetric(HistoryMetric metric) {
+    if (_metric == metric) return;
+    setState(() => _metric = metric);
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -106,12 +114,26 @@ class _HistorySectionState extends ConsumerState<HistorySection> {
             ),
             Wrap(
               spacing: 8,
+              runSpacing: 4,
               children: [
                 for (final range in HistoryRange.values)
                   ChoiceChip(
                     label: Text(range.label),
                     selected: _range == range,
                     onSelected: (_) => _setRange(range),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final metric in HistoryMetric.values)
+                  FilterChip(
+                    label: Text(metric.label),
+                    selected: _metric == metric,
+                    onSelected: (_) => _setMetric(metric),
                   ),
               ],
             ),
@@ -137,14 +159,11 @@ class _HistorySectionState extends ConsumerState<HistorySection> {
                 }
 
                 final points = snapshot.data ?? const <HistoryPoint>[];
-                if (points.isEmpty) {
-                  return const SizedBox(
+                if (!_metric.hasData(points)) {
+                  return SizedBox(
                     height: 120,
                     child: Center(
-                      child: Text(
-                        'Данных пока нет.\nТочки сохраняются раз в 10 секунд.',
-                        textAlign: TextAlign.center,
-                      ),
+                      child: Text(_emptyMessage(), textAlign: TextAlign.center),
                     ),
                   );
                 }
@@ -152,9 +171,9 @@ class _HistorySectionState extends ConsumerState<HistorySection> {
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HistoryChart(points: points),
+                    HistoryChart(points: points, metric: _metric),
                     const SizedBox(height: 8),
-                    const HistoryLegend(),
+                    HistoryLegend(metric: _metric, points: points),
                   ],
                 );
               },
@@ -163,5 +182,13 @@ class _HistorySectionState extends ConsumerState<HistorySection> {
         ),
       ),
     );
+  }
+
+  String _emptyMessage() {
+    return switch (_metric) {
+      HistoryMetric.gpu => 'GPU не обнаружен или данных пока нет.',
+      HistoryMetric.swap => 'Swap не используется или данных пока нет.',
+      _ => 'Данных пока нет.\nТочки сохраняются раз в 10 секунд.',
+    };
   }
 }

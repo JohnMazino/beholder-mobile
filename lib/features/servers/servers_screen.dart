@@ -9,6 +9,7 @@ import '../../core/models/server_profile.dart';
 import '../../shared/format.dart';
 import '../connection/connection_screen.dart';
 import '../pairing/pairing_screen.dart';
+import '../settings/settings_screen.dart';
 
 class ServersScreen extends ConsumerStatefulWidget {
   const ServersScreen({super.key});
@@ -92,7 +93,20 @@ class _ServersScreenState extends ConsumerState<ServersScreen>
     final servers = ref.watch(serverListProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Beholder')),
+      appBar: AppBar(
+        title: const Text('Beholder'),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+              );
+            },
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Настройки',
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _addServer,
         icon: const Icon(Icons.qr_code_scanner),
@@ -206,9 +220,6 @@ class _ServerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final address = server.publicHost.isNotEmpty
-        ? server.publicHost
-        : server.host;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -217,9 +228,9 @@ class _ServerCard extends StatelessWidget {
         leading: CircleAvatar(
           child: Icon(server.selected ? Icons.check : Icons.dns_outlined),
         ),
-        title: Text(server.name),
+        title: Text(server.displayName),
         subtitle: Text(
-          '$address:${server.port} · ${formatLastSeen(server.lastSeen)}',
+          '${server.address} · ${formatLastSeen(server.lastSeen)}',
         ),
         trailing: PopupMenuButton<String>(
           tooltip: 'Действия',

@@ -131,7 +131,7 @@ void main() {
           timestamp: timestamp,
           server: const ServerInfo(id: 'srv_one'),
           cpu: CpuInfo(usagePercent: cpu),
-          memory: const MemoryInfo(usedPercent: 50),
+          memory: const MemoryInfo(usedPercent: 50, swapPercent: 25),
           disks: const [DiskInfo(usedPercent: 40)],
         ),
       );
@@ -150,6 +150,32 @@ void main() {
     expect(points, isNotEmpty);
     expect(points.last.cpuPercent, greaterThan(0));
     expect(points.last.memPercent, 50);
+    expect(points.last.swapPercent, 25);
     expect(points.last.diskPercent, 40);
+  });
+
+  test('renames a server and edits its address', () async {
+    await repository.saveServer(
+      id: 'srv_one',
+      name: 'one',
+      host: '192.0.2.10',
+      port: 8787,
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      serverVersion: '0.3.0',
+      token: 'token-one',
+    );
+
+    await repository.renameServer('srv_one', 'Home');
+    await repository.updateServerAddress(
+      'srv_one',
+      host: '10.0.0.5',
+      port: 9000,
+    );
+
+    final server = (await repository.listServers()).single;
+    expect(server.displayName, 'Home');
+    expect(server.name, 'one');
+    expect(server.host, '10.0.0.5');
+    expect(server.port, 9000);
   });
 }

@@ -1,15 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:beholder_mobile/app/providers.dart';
+import 'package:beholder_mobile/app/theme_controller.dart';
 import 'package:beholder_mobile/core/models/server_profile.dart';
 import 'package:beholder_mobile/main.dart';
+
+class _StaticThemeModeController extends ThemeModeController {
+  @override
+  ThemeMode build() => ThemeMode.system;
+}
 
 void main() {
   testWidgets('shows the empty server list', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          themeModeProvider.overrideWith(_StaticThemeModeController.new),
           serverListProvider.overrideWithValue(
             const AsyncValue.data(<ServerProfile>[]),
           ),
@@ -37,6 +45,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          themeModeProvider.overrideWith(_StaticThemeModeController.new),
           serverListProvider.overrideWithValue(
             AsyncValue.data(<ServerProfile>[server]),
           ),
