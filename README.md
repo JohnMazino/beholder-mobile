@@ -40,12 +40,15 @@ and history charts are implemented.
   - collector issues card and alert count.
 - Dashboard depth (M5):
   - top processes by CPU or RAM;
+  - full process list with search, sorting and command-line details;
   - CPU/RAM/network sparklines;
   - pull-to-refresh and skeleton loading;
+  - dedicated CPU screen (per-core load, temperature, load average);
+  - dedicated GPU screen (busy, temperature, VRAM, sparkline);
   - dedicated storage screen (disks, inodes, I/O, SMART);
   - dedicated network screen (interfaces, rates, errors/drops);
-  - system screen (host info, per-core CPU, RAM/swap, fans, power,
-    RAID/ZFS, systemd services).
+  - system screen (host info, RAM/swap, fans, power, RAID/ZFS,
+    systemd services).
 - History:
   - metric selector: CPU, RAM, swap, disk, network, GPU;
   - 15m / 1h / 6h / 12h / 24h / 7d / 30d ranges;

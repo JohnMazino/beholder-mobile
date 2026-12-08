@@ -6,9 +6,10 @@ import '../../shared/format.dart';
 enum _ProcessSort { cpu, memory }
 
 class TopProcessesCard extends StatefulWidget {
-  const TopProcessesCard({super.key, required this.processes});
+  const TopProcessesCard({super.key, required this.processes, this.onOpen});
 
   final List<ProcessInfo> processes;
+  final VoidCallback? onOpen;
 
   @override
   State<TopProcessesCard> createState() => _TopProcessesCardState();
@@ -66,6 +67,15 @@ class _TopProcessesCardState extends State<TopProcessesCard> {
             const SizedBox(height: 4),
             for (var index = 0; index < top.length; index++)
               _ProcessRow(index: index + 1, process: top[index], sort: _sort),
+            if (widget.onOpen != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: widget.onOpen,
+                  icon: const Icon(Icons.chevron_right),
+                  label: Text('Все процессы (${widget.processes.length})'),
+                ),
+              ),
           ],
         ),
       ),

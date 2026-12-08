@@ -4,9 +4,10 @@ import '../../core/models/metrics.dart';
 import '../../shared/format.dart';
 
 class GpuSection extends StatelessWidget {
-  const GpuSection({super.key, required this.gpus});
+  const GpuSection({super.key, required this.gpus, this.onOpen});
 
   final List<GpuInfo> gpus;
+  final VoidCallback? onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +27,12 @@ class GpuSection extends StatelessWidget {
                 Text('GPU', style: theme.textTheme.titleMedium),
                 const Spacer(),
                 Text('${gpus.length}', style: theme.textTheme.labelLarge),
+                if (onOpen != null)
+                  IconButton(
+                    onPressed: onOpen,
+                    icon: const Icon(Icons.chevron_right),
+                    tooltip: 'Подробнее о GPU',
+                  ),
               ],
             ),
             if (gpus.isEmpty)

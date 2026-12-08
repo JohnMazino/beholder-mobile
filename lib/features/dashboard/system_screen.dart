@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../core/models/metrics.dart';
 import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
+import 'cpu_cores.dart';
 
 class SystemScreen extends ConsumerWidget {
   const SystemScreen({super.key});
@@ -220,40 +221,7 @@ class _CpuCard extends StatelessWidget {
           ),
           if (cpu.perCore.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                for (var index = 0; index < cpu.perCore.length; index++)
-                  SizedBox(
-                    width: 150,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              'CPU $index',
-                              style: theme.textTheme.bodySmall,
-                            ),
-                            const Spacer(),
-                            Text(
-                              formatPercent(cpu.perCore[index]),
-                              style: theme.textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        LinearProgressIndicator(
-                          value: (cpu.perCore[index] / 100).clamp(0, 1),
-                          minHeight: 6,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+            CpuCoresGrid(perCore: cpu.perCore),
           ],
         ],
       ),

@@ -7,6 +7,10 @@
 - Single "add server" action on the server list.
 - Clearer host-lookup and timeout hints.
 - Dashboard: top processes by CPU/RAM and sparklines for CPU, RAM and network.
+- Full process list with search, CPU/RAM sorting and command-line details.
+- CPU detail screen: per-core load, temperature, load average and sparkline.
+- GPU detail screen: busy/temperature/VRAM and per-GPU sparkline.
+- Fix history Y-axis showing values like 5000% instead of 50%.
 - System screen: host details, per-core CPU, RAM/swap, fans, power, RAID/ZFS
   and systemd services.
 - Storage screen: disks, inodes, disk I/O and SMART.

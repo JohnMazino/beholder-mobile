@@ -8,6 +8,8 @@ import '../../core/models/server_profile.dart';
 import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
 import '../dashboard/collector_issues_card.dart';
+import '../dashboard/cpu_screen.dart';
+import '../dashboard/gpu_screen.dart';
 import '../dashboard/gpu_section.dart';
 import '../dashboard/metric_sparkline.dart';
 import '../dashboard/system_screen.dart';
@@ -16,6 +18,7 @@ import '../docker/docker_screen.dart';
 import '../docker/docker_section.dart';
 import '../history/history_section.dart';
 import '../network/network_screen.dart';
+import '../processes/processes_screen.dart';
 import '../storage/storage_screen.dart';
 
 class ConnectionScreen extends ConsumerWidget {
@@ -433,6 +436,11 @@ class _ConnectedView extends StatelessWidget {
                 color: sparkColor,
                 maxValue: 100,
               ),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const CpuScreen()),
+                );
+              },
             ),
             _MetricCard(
               title: 'Память',
@@ -487,8 +495,24 @@ class _ConnectedView extends StatelessWidget {
                 color: const Color(0xFF10B981),
               ),
             ),
-            TopProcessesCard(processes: snapshot.processes),
-            GpuSection(gpus: snapshot.gpus),
+            TopProcessesCard(
+              processes: snapshot.processes,
+              onOpen: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ProcessesScreen(),
+                  ),
+                );
+              },
+            ),
+            GpuSection(
+              gpus: snapshot.gpus,
+              onOpen: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const GpuScreen()),
+                );
+              },
+            ),
             DockerSection(
               docker: docker,
               onOpen: () {

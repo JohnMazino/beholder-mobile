@@ -200,7 +200,7 @@ class _HistoryPainter extends CustomPainter {
       final value = maxValue * fraction;
       _paintLabel(
         canvas,
-        isBytes ? formatRate(value) : '${(value * 100).round()}%',
+        isBytes ? formatRate(value) : '${value.round()}%',
         Offset(0, y - 6),
         left - 4,
       );
