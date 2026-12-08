@@ -410,7 +410,8 @@ class _ConnectedView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Это первый экран подключения. Полный live-дашборд и графики — следующий этап.',
+            'Метрики обновляются в реальном времени по WebSocket. '
+            'История хранится 30 дней, графики — в блоке «История».',
             style: theme.textTheme.bodySmall,
             textAlign: TextAlign.center,
           ),
