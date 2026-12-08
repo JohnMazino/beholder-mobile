@@ -1,0 +1,326 @@
+{
+  "schema": 2,
+  "timestamp": "2026-12-08T06:45:24.893550839Z",
+  "server": {
+    "id": "srv_f2e9f688",
+    "name": "god",
+    "version": "0.3.0"
+  },
+  "host": {
+    "hostname": "god",
+    "os": "arch rolling",
+    "kernel": "7.3.8-1-cachyos",
+    "arch": "x86_64",
+    "uptime_sec": 17258
+  },
+  "cpu": {
+    "model": "AMD Ryzen 7 3700X 8-Core Processor",
+    "usage_percent": 1.2680137844520383,
+    "per_core": [
+      0,
+      10.526315789335118,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      4.7619047619202295,
+      0,
+      0,
+      4.999999999977263,
+      0,
+      0,
+      0,
+      0
+    ],
+    "load": [
+      0.66,
+      0.79,
+      0.85
+    ],
+    "temp_c": 38.875
+  },
+  "memory": {
+    "total": 16678739968,
+    "used": 10332737536,
+    "available": 6272888832,
+    "used_percent": 61.95154763384102,
+    "swap_total": 16678645760,
+    "swap_used": 2569822208,
+    "swap_percent": 15.407858917197842
+  },
+  "disks": [
+    {
+      "device": "/dev/nvme0n1p2",
+      "mount": "/",
+      "fstype": "btrfs",
+      "total": 507813089280,
+      "used": 243927629824,
+      "free": 262535872512,
+      "used_percent": 48.16292362606863,
+      "inodes_total": 0,
+      "inodes_used": 0,
+      "inodes_used_percent": 0
+    },
+    {
+      "device": "/dev/nvme0n1p1",
+      "mount": "/boot",
+      "fstype": "vfat",
+      "total": 4286570496,
+      "used": 245657600,
+      "free": 4040912896,
+      "used_percent": 5.730865740554941,
+      "inodes_total": 0,
+      "inodes_used": 0,
+      "inodes_used_percent": 0
+    }
+  ],
+  "disk_io": [
+    {
+      "device": "nvme0n1",
+      "read_bytes": 12136445440,
+      "write_bytes": 15460203008,
+      "read_ops": 201618,
+      "write_ops": 464433,
+      "read_time_ms": 137055,
+      "write_time_ms": 237477
+    },
+    {
+      "device": "nvme0n1p1",
+      "read_bytes": 182367744,
+      "write_bytes": 3127808,
+      "read_ops": 3204,
+      "write_ops": 222,
+      "read_time_ms": 2325,
+      "write_time_ms": 485
+    },
+    {
+      "device": "nvme0n1p2",
+      "read_bytes": 11953004544,
+      "write_bytes": 15457075200,
+      "read_ops": 198345,
+      "write_ops": 464208,
+      "read_time_ms": 134722,
+      "write_time_ms": 236989
+    },
+    {
+      "device": "sda",
+      "read_bytes": 17735680,
+      "write_bytes": 0,
+      "read_ops": 156,
+      "write_ops": 0,
+      "read_time_ms": 1690,
+      "write_time_ms": 0
+    },
+    {
+      "device": "sda1",
+      "read_bytes": 5865472,
+      "write_bytes": 0,
+      "read_ops": 41,
+      "write_ops": 0,
+      "read_time_ms": 733,
+      "write_time_ms": 0
+    },
+    {
+      "device": "sda2",
+      "read_bytes": 5865472,
+      "write_bytes": 0,
+      "read_ops": 37,
+      "write_ops": 0,
+      "read_time_ms": 380,
+      "write_time_ms": 0
+    },
+    {
+      "device": "zram0",
+      "read_bytes": 1265876992,
+      "write_bytes": 5655777280,
+      "read_ops": 308769,
+      "write_ops": 1116618,
+      "read_time_ms": 2687,
+      "write_time_ms": 21555
+    }
+  ],
+  "network": [
+    {
+      "iface": "docker0",
+      "up": true,
+      "mtu": 1500,
+      "rx_bytes_per_sec": 0,
+      "tx_bytes_per_sec": 0,
+      "rx_total_bytes": 0,
+      "tx_total_bytes": 0,
+      "errin": 0,
+      "errout": 0,
+      "dropin": 0,
+      "dropout": 165
+    },
+    {
+      "iface": "enp42s0",
+      "up": true,
+      "mtu": 1500,
+      "rx_bytes_per_sec": 0,
+      "tx_bytes_per_sec": 0,
+      "rx_total_bytes": 5503459926,
+      "tx_total_bytes": 369045828,
+      "errin": 0,
+      "errout": 15,
+      "dropin": 0,
+      "dropout": 180
+    },
+    {
+      "iface": "vethLqVl2E",
+      "up": true,
+      "mtu": 1500,
+      "rx_bytes_per_sec": 0,
+      "tx_bytes_per_sec": 0,
+      "rx_total_bytes": 744468,
+      "tx_total_bytes": 222915,
+      "errin": 0,
+      "errout": 0,
+      "dropin": 0,
+      "dropout": 0
+    },
+    {
+      "iface": "waydroid0",
+      "up": true,
+      "mtu": 1500,
+      "rx_bytes_per_sec": 0,
+      "tx_bytes_per_sec": 0,
+      "rx_total_bytes": 625538,
+      "tx_total_bytes": 198892,
+      "errin": 0,
+      "errout": 0,
+      "dropin": 0,
+      "dropout": 2
+    },
+    {
+      "iface": "wlan0",
+      "up": false,
+      "mtu": 1500,
+      "rx_bytes_per_sec": 0,
+      "tx_bytes_per_sec": 0,
+      "rx_total_bytes": 0,
+      "tx_total_bytes": 0,
+      "errin": 0,
+      "errout": 0,
+      "dropin": 0,
+      "dropout": 0
+    }
+  ],
+  "gpus": [
+    {
+      "index": 0,
+      "vendor": "nvidia",
+      "name": "NVIDIA GeForce GTX 1080",
+      "busy_percent": 30,
+      "temp_c": 33,
+      "mem_used_bytes": 645922816,
+      "mem_total_bytes": 8589934592
+    }
+  ],
+  "docker": {
+    "available": false,
+    "error": "Get \"http://docker/containers/json?all=true\": dial unix /var/run/docker.sock: connect: permission denied",
+    "containers": []
+  },
+  "processes": [
+    {
+      "pid": 88889,
+      "name": "java",
+      "cpu_percent": 25.003400550193053,
+      "memory_percent": 14.793915,
+      "rss_bytes": 2467438592,
+      "command_line": "/usr/lib/jvm/java-17-openjdk/bin/java --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java."
+    },
+    {
+      "pid": 95400,
+      "name": "beholder",
+      "cpu_percent": 9.62984427410302,
+      "memory_percent": 0.13524206,
+      "rss_bytes": 22556672,
+      "command_line": "./bin/beholder status --json"
+    },
+    {
+      "pid": 6339,
+      "name": "code",
+      "cpu_percent": 5.6712644650589255,
+      "memory_percent": 2.121682,
+      "rss_bytes": 353869824,
+      "command_line": "/usr/lib/visual-studio-code-autoupdate/release-fd90a6deb021003d28f232fd2199a70348aa3d28/code --type=renderer --crashpad-handler-pid=6293 --enable-crash-reporter"
+    },
+    {
+      "pid": 90054,
+      "name": "java",
+      "cpu_percent": 4.832155266056445,
+      "memory_percent": 4.487669,
+      "rss_bytes": 748486656,
+      "command_line": "/usr/lib/jvm/java-17-openjdk/bin/java -cp /home/john/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-build-tools-compat/2.4.20/d49fbc8ac11501c5a2"
+    },
+    {
+      "pid": 6315,
+      "name": "code",
+      "cpu_percent": 3.8397205784859474,
+      "memory_percent": 0.9942637,
+      "rss_bytes": 165830656,
+      "command_line": "/usr/lib/visual-studio-code-autoupdate/release-fd90a6deb021003d28f232fd2199a70348aa3d28/code --type=gpu-process --ozone-platform=wayland --render-node-override="
+    },
+    {
+      "pid": 1260,
+      "name": "Hyprland",
+      "cpu_percent": 3.6064758699860366,
+      "memory_percent": 1.0813717,
+      "rss_bytes": 180359168,
+      "command_line": "Hyprland --watchdog-fd 4"
+    },
+    {
+      "pid": 672,
+      "name": "nv_queue",
+      "cpu_percent": 3.294518746227666,
+      "memory_percent": 0,
+      "rss_bytes": 0
+    },
+    {
+      "pid": 2250,
+      "name": "/usr/lib/firefox/firefox -contentproc -i",
+      "cpu_percent": 1.434168971388396,
+      "memory_percent": 3.0119662,
+      "rss_bytes": 502358016,
+      "command_line": "/usr/lib/firefox/firefox -contentproc -isForBrowser -prefsHandle 0:51755 -prefMapHandle 1:305004 -jsInitHandle 2:161360 -parentBuildID 20261201225243 -sandboxRe"
+    },
+    {
+      "pid": 1020,
+      "name": "beholder",
+      "cpu_percent": 1.3168510080398454,
+      "memory_percent": 0.13401416,
+      "rss_bytes": 22351872,
+      "command_line": "/usr/bin/beholder run --config /etc/beholder/beholder.yaml"
+    },
+    {
+      "pid": 1750,
+      "name": "firefox",
+      "cpu_percent": 1.003470716250088,
+      "memory_percent": 5.1471796,
+      "rss_bytes": 858484736,
+      "command_line": "/usr/lib/firefox/firefox"
+    }
+  ],
+  "collector_status": {
+    "host": "ok",
+    "cpu": "ok",
+    "memory": "ok",
+    "disk": "ok",
+    "disk_io": "ok",
+    "network": "ok",
+    "gpu": "ok",
+    "docker": "unavailable: Get \"http://docker/containers/json?all=true\": dial unix /var/run/docker.sock: connect: permission denied",
+    "processes": "ok",
+    "services": "ok",
+    "sensors": "ok",
+    "raid": "disabled",
+    "zfs": "disabled",
+    "smart": "ok"
+  },
+  "status": "ok",
+  "alerts": null
+}

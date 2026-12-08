@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,7 +10,9 @@ void main() {
 
   testWidgets('shows camera fallback and manual input', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: PairingScreen(cameraEnabled: false)),
+      const ProviderScope(
+        child: MaterialApp(home: PairingScreen(cameraEnabled: false)),
+      ),
     );
 
     expect(find.text('Добавить сервер'), findsOneWidget);
@@ -22,7 +25,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: PairingScreen(cameraEnabled: false)),
+      const ProviderScope(
+        child: MaterialApp(home: PairingScreen(cameraEnabled: false)),
+      ),
     );
 
     await tester.enterText(find.byType(TextField), validPayload);

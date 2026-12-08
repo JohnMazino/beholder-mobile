@@ -1,9 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'features/pairing/pairing_screen.dart';
 
 void main() {
-  runApp(const BeholderApp());
+  runApp(const ProviderScope(child: BeholderApp()));
 }
 
 class BeholderApp extends StatelessWidget {

@@ -28,6 +28,12 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Камера нужна, чтобы отсканировать QR-код сервера Beholder.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Локальная сеть нужна для поиска сервера Beholder через mDNS.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_beholder._tcp</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

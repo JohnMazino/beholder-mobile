@@ -1,0 +1,114 @@
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:beholder_mobile/core/models/snapshot.dart';
+import 'package:beholder_mobile/core/storage/app_database.dart';
+import 'package:beholder_mobile/core/storage/server_repository.dart';
+import 'package:beholder_mobile/core/storage/token_store.dart';
+
+class InMemoryTokenStore implements TokenStore {
+  final Map<String, String> values = {};
+
+  @override
+  Future<void> save(String serverId, String token) async {
+    values[serverId] = token;
+  }
+
+  @override
+  Future<String?> read(String serverId) async => values[serverId];
+
+  @override
+  Future<void> delete(String serverId) async {
+    values.remove(serverId);
+  }
+}
+
+void main() {
+  late AppDatabase database;
+  late InMemoryTokenStore tokens;
+  late ServerRepository repository;
+
+  setUp(() {
+    database = AppDatabase.forTesting(NativeDatabase.memory());
+    tokens = InMemoryTokenStore();
+    repository = ServerRepository(database, tokens);
+  });
+
+  tearDown(() => database.close());
+
+  test('saves, selects and revokes a server', () async {
+    await repository.saveServer(
+      id: 'srv_one',
+      name: 'one',
+      host: '192.0.2.10',
+      port: 8787,
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      serverVersion: '0.3.0',
+      token: 'token-one',
+    );
+
+    final servers = await repository.listServers();
+    expect(servers, hasLength(1));
+    expect(servers.first.id, 'srv_one');
+    expect(servers.first.selected, isTrue);
+    expect(await repository.tokenForServer('srv_one'), 'token-one');
+    expect(await repository.selectedServer(), isNotNull);
+
+    await repository.deleteServer('srv_one');
+    expect(await repository.listServers(), isEmpty);
+    expect(await repository.tokenForServer('srv_one'), isNull);
+  });
+
+  test('keeps only one selected server', () async {
+    await repository.saveServer(
+      id: 'srv_one',
+      name: 'one',
+      host: '192.0.2.10',
+      port: 8787,
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      serverVersion: '0.3.0',
+      token: 'token-one',
+    );
+    await repository.saveServer(
+      id: 'srv_two',
+      name: 'two',
+      host: '192.0.2.11',
+      port: 8787,
+      fingerprintHex: 'ffeeddccbbaa99887766554433221100',
+      serverVersion: '0.3.0',
+      token: 'token-two',
+    );
+
+    await repository.selectServer('srv_two');
+
+    final servers = await repository.listServers();
+    expect(servers.where((server) => server.selected), hasLength(1));
+    expect(servers.singleWhere((server) => server.selected).id, 'srv_two');
+  });
+
+  test('stores history samples', () async {
+    await repository.saveServer(
+      id: 'srv_one',
+      name: 'one',
+      host: '192.0.2.10',
+      port: 8787,
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      serverVersion: '0.3.0',
+      token: 'token-one',
+    );
+
+    await repository.saveSample(
+      Snapshot(
+        timestamp: DateTime.utc(2026, 12, 8, 10),
+        server: const ServerInfo(id: 'srv_one'),
+      ),
+    );
+
+    final samples = await repository.history(
+      'srv_one',
+      since: DateTime.utc(2026, 12, 8, 9),
+    );
+    expect(samples, hasLength(1));
+    expect(samples.first.serverId, 'srv_one');
+  });
+}

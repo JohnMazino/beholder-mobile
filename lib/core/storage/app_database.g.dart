@@ -1,0 +1,2101 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'app_database.dart';
+
+// ignore_for_file: type=lint
+class $ServerRecordsTable extends ServerRecords
+    with TableInfo<$ServerRecordsTable, ServerRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ServerRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hostMeta = const VerificationMeta('host');
+  @override
+  late final GeneratedColumn<String> host = GeneratedColumn<String>(
+    'host',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _portMeta = const VerificationMeta('port');
+  @override
+  late final GeneratedColumn<int> port = GeneratedColumn<int>(
+    'port',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverVersionMeta = const VerificationMeta(
+    'serverVersion',
+  );
+  @override
+  late final GeneratedColumn<String> serverVersion = GeneratedColumn<String>(
+    'server_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _fingerprintHexMeta = const VerificationMeta(
+    'fingerprintHex',
+  );
+  @override
+  late final GeneratedColumn<String> fingerprintHex = GeneratedColumn<String>(
+    'fingerprint_hex',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastSeenMeta = const VerificationMeta(
+    'lastSeen',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSeen = GeneratedColumn<DateTime>(
+    'last_seen',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _selectedMeta = const VerificationMeta(
+    'selected',
+  );
+  @override
+  late final GeneratedColumn<bool> selected = GeneratedColumn<bool>(
+    'selected',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("selected" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    host,
+    port,
+    serverVersion,
+    fingerprintHex,
+    createdAt,
+    lastSeen,
+    selected,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'server_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ServerRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('host')) {
+      context.handle(
+        _hostMeta,
+        host.isAcceptableOrUnknown(data['host']!, _hostMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_hostMeta);
+    }
+    if (data.containsKey('port')) {
+      context.handle(
+        _portMeta,
+        port.isAcceptableOrUnknown(data['port']!, _portMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_portMeta);
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+        _serverVersionMeta,
+        serverVersion.isAcceptableOrUnknown(
+          data['server_version']!,
+          _serverVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fingerprint_hex')) {
+      context.handle(
+        _fingerprintHexMeta,
+        fingerprintHex.isAcceptableOrUnknown(
+          data['fingerprint_hex']!,
+          _fingerprintHexMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fingerprintHexMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('last_seen')) {
+      context.handle(
+        _lastSeenMeta,
+        lastSeen.isAcceptableOrUnknown(data['last_seen']!, _lastSeenMeta),
+      );
+    }
+    if (data.containsKey('selected')) {
+      context.handle(
+        _selectedMeta,
+        selected.isAcceptableOrUnknown(data['selected']!, _selectedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ServerRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ServerRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      host: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}host'],
+      )!,
+      port: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}port'],
+      )!,
+      serverVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_version'],
+      )!,
+      fingerprintHex: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fingerprint_hex'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      lastSeen: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_seen'],
+      ),
+      selected: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}selected'],
+      )!,
+    );
+  }
+
+  @override
+  $ServerRecordsTable createAlias(String alias) {
+    return $ServerRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class ServerRecord extends DataClass implements Insertable<ServerRecord> {
+  final String id;
+  final String name;
+  final String host;
+  final int port;
+  final String serverVersion;
+  final String fingerprintHex;
+  final DateTime createdAt;
+  final DateTime? lastSeen;
+  final bool selected;
+  const ServerRecord({
+    required this.id,
+    required this.name,
+    required this.host,
+    required this.port,
+    required this.serverVersion,
+    required this.fingerprintHex,
+    required this.createdAt,
+    this.lastSeen,
+    required this.selected,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['host'] = Variable<String>(host);
+    map['port'] = Variable<int>(port);
+    map['server_version'] = Variable<String>(serverVersion);
+    map['fingerprint_hex'] = Variable<String>(fingerprintHex);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || lastSeen != null) {
+      map['last_seen'] = Variable<DateTime>(lastSeen);
+    }
+    map['selected'] = Variable<bool>(selected);
+    return map;
+  }
+
+  ServerRecordsCompanion toCompanion(bool nullToAbsent) {
+    return ServerRecordsCompanion(
+      id: Value(id),
+      name: Value(name),
+      host: Value(host),
+      port: Value(port),
+      serverVersion: Value(serverVersion),
+      fingerprintHex: Value(fingerprintHex),
+      createdAt: Value(createdAt),
+      lastSeen: lastSeen == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSeen),
+      selected: Value(selected),
+    );
+  }
+
+  factory ServerRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ServerRecord(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      host: serializer.fromJson<String>(json['host']),
+      port: serializer.fromJson<int>(json['port']),
+      serverVersion: serializer.fromJson<String>(json['serverVersion']),
+      fingerprintHex: serializer.fromJson<String>(json['fingerprintHex']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      lastSeen: serializer.fromJson<DateTime?>(json['lastSeen']),
+      selected: serializer.fromJson<bool>(json['selected']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'host': serializer.toJson<String>(host),
+      'port': serializer.toJson<int>(port),
+      'serverVersion': serializer.toJson<String>(serverVersion),
+      'fingerprintHex': serializer.toJson<String>(fingerprintHex),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'lastSeen': serializer.toJson<DateTime?>(lastSeen),
+      'selected': serializer.toJson<bool>(selected),
+    };
+  }
+
+  ServerRecord copyWith({
+    String? id,
+    String? name,
+    String? host,
+    int? port,
+    String? serverVersion,
+    String? fingerprintHex,
+    DateTime? createdAt,
+    Value<DateTime?> lastSeen = const Value.absent(),
+    bool? selected,
+  }) => ServerRecord(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    host: host ?? this.host,
+    port: port ?? this.port,
+    serverVersion: serverVersion ?? this.serverVersion,
+    fingerprintHex: fingerprintHex ?? this.fingerprintHex,
+    createdAt: createdAt ?? this.createdAt,
+    lastSeen: lastSeen.present ? lastSeen.value : this.lastSeen,
+    selected: selected ?? this.selected,
+  );
+  ServerRecord copyWithCompanion(ServerRecordsCompanion data) {
+    return ServerRecord(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      host: data.host.present ? data.host.value : this.host,
+      port: data.port.present ? data.port.value : this.port,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+      fingerprintHex: data.fingerprintHex.present
+          ? data.fingerprintHex.value
+          : this.fingerprintHex,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      lastSeen: data.lastSeen.present ? data.lastSeen.value : this.lastSeen,
+      selected: data.selected.present ? data.selected.value : this.selected,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ServerRecord(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('host: $host, ')
+          ..write('port: $port, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('fingerprintHex: $fingerprintHex, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastSeen: $lastSeen, ')
+          ..write('selected: $selected')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    host,
+    port,
+    serverVersion,
+    fingerprintHex,
+    createdAt,
+    lastSeen,
+    selected,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ServerRecord &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.host == this.host &&
+          other.port == this.port &&
+          other.serverVersion == this.serverVersion &&
+          other.fingerprintHex == this.fingerprintHex &&
+          other.createdAt == this.createdAt &&
+          other.lastSeen == this.lastSeen &&
+          other.selected == this.selected);
+}
+
+class ServerRecordsCompanion extends UpdateCompanion<ServerRecord> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> host;
+  final Value<int> port;
+  final Value<String> serverVersion;
+  final Value<String> fingerprintHex;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> lastSeen;
+  final Value<bool> selected;
+  final Value<int> rowid;
+  const ServerRecordsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.host = const Value.absent(),
+    this.port = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.fingerprintHex = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.lastSeen = const Value.absent(),
+    this.selected = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ServerRecordsCompanion.insert({
+    required String id,
+    required String name,
+    required String host,
+    required int port,
+    this.serverVersion = const Value.absent(),
+    required String fingerprintHex,
+    required DateTime createdAt,
+    this.lastSeen = const Value.absent(),
+    this.selected = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       host = Value(host),
+       port = Value(port),
+       fingerprintHex = Value(fingerprintHex),
+       createdAt = Value(createdAt);
+  static Insertable<ServerRecord> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? host,
+    Expression<int>? port,
+    Expression<String>? serverVersion,
+    Expression<String>? fingerprintHex,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? lastSeen,
+    Expression<bool>? selected,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (host != null) 'host': host,
+      if (port != null) 'port': port,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (fingerprintHex != null) 'fingerprint_hex': fingerprintHex,
+      if (createdAt != null) 'created_at': createdAt,
+      if (lastSeen != null) 'last_seen': lastSeen,
+      if (selected != null) 'selected': selected,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ServerRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? host,
+    Value<int>? port,
+    Value<String>? serverVersion,
+    Value<String>? fingerprintHex,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? lastSeen,
+    Value<bool>? selected,
+    Value<int>? rowid,
+  }) {
+    return ServerRecordsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      host: host ?? this.host,
+      port: port ?? this.port,
+      serverVersion: serverVersion ?? this.serverVersion,
+      fingerprintHex: fingerprintHex ?? this.fingerprintHex,
+      createdAt: createdAt ?? this.createdAt,
+      lastSeen: lastSeen ?? this.lastSeen,
+      selected: selected ?? this.selected,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (host.present) {
+      map['host'] = Variable<String>(host.value);
+    }
+    if (port.present) {
+      map['port'] = Variable<int>(port.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<String>(serverVersion.value);
+    }
+    if (fingerprintHex.present) {
+      map['fingerprint_hex'] = Variable<String>(fingerprintHex.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (lastSeen.present) {
+      map['last_seen'] = Variable<DateTime>(lastSeen.value);
+    }
+    if (selected.present) {
+      map['selected'] = Variable<bool>(selected.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ServerRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('host: $host, ')
+          ..write('port: $port, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('fingerprintHex: $fingerprintHex, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('lastSeen: $lastSeen, ')
+          ..write('selected: $selected, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SampleRecordsTable extends SampleRecords
+    with TableInfo<$SampleRecordsTable, SampleRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SampleRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES server_records (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cpuPercentMeta = const VerificationMeta(
+    'cpuPercent',
+  );
+  @override
+  late final GeneratedColumn<double> cpuPercent = GeneratedColumn<double>(
+    'cpu_percent',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _memPercentMeta = const VerificationMeta(
+    'memPercent',
+  );
+  @override
+  late final GeneratedColumn<double> memPercent = GeneratedColumn<double>(
+    'mem_percent',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _diskPercentMeta = const VerificationMeta(
+    'diskPercent',
+  );
+  @override
+  late final GeneratedColumn<double> diskPercent = GeneratedColumn<double>(
+    'disk_percent',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _netRxPerSecMeta = const VerificationMeta(
+    'netRxPerSec',
+  );
+  @override
+  late final GeneratedColumn<double> netRxPerSec = GeneratedColumn<double>(
+    'net_rx_per_sec',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _netTxPerSecMeta = const VerificationMeta(
+    'netTxPerSec',
+  );
+  @override
+  late final GeneratedColumn<double> netTxPerSec = GeneratedColumn<double>(
+    'net_tx_per_sec',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _gpuPercentMeta = const VerificationMeta(
+    'gpuPercent',
+  );
+  @override
+  late final GeneratedColumn<double> gpuPercent = GeneratedColumn<double>(
+    'gpu_percent',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _gpuTempCMeta = const VerificationMeta(
+    'gpuTempC',
+  );
+  @override
+  late final GeneratedColumn<double> gpuTempC = GeneratedColumn<double>(
+    'gpu_temp_c',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverId,
+    timestamp,
+    cpuPercent,
+    memPercent,
+    diskPercent,
+    netRxPerSec,
+    netTxPerSec,
+    gpuPercent,
+    gpuTempC,
+    status,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sample_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SampleRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverIdMeta);
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('cpu_percent')) {
+      context.handle(
+        _cpuPercentMeta,
+        cpuPercent.isAcceptableOrUnknown(data['cpu_percent']!, _cpuPercentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cpuPercentMeta);
+    }
+    if (data.containsKey('mem_percent')) {
+      context.handle(
+        _memPercentMeta,
+        memPercent.isAcceptableOrUnknown(data['mem_percent']!, _memPercentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_memPercentMeta);
+    }
+    if (data.containsKey('disk_percent')) {
+      context.handle(
+        _diskPercentMeta,
+        diskPercent.isAcceptableOrUnknown(
+          data['disk_percent']!,
+          _diskPercentMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_diskPercentMeta);
+    }
+    if (data.containsKey('net_rx_per_sec')) {
+      context.handle(
+        _netRxPerSecMeta,
+        netRxPerSec.isAcceptableOrUnknown(
+          data['net_rx_per_sec']!,
+          _netRxPerSecMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_netRxPerSecMeta);
+    }
+    if (data.containsKey('net_tx_per_sec')) {
+      context.handle(
+        _netTxPerSecMeta,
+        netTxPerSec.isAcceptableOrUnknown(
+          data['net_tx_per_sec']!,
+          _netTxPerSecMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_netTxPerSecMeta);
+    }
+    if (data.containsKey('gpu_percent')) {
+      context.handle(
+        _gpuPercentMeta,
+        gpuPercent.isAcceptableOrUnknown(data['gpu_percent']!, _gpuPercentMeta),
+      );
+    }
+    if (data.containsKey('gpu_temp_c')) {
+      context.handle(
+        _gpuTempCMeta,
+        gpuTempC.isAcceptableOrUnknown(data['gpu_temp_c']!, _gpuTempCMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SampleRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SampleRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      )!,
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}timestamp'],
+      )!,
+      cpuPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cpu_percent'],
+      )!,
+      memPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}mem_percent'],
+      )!,
+      diskPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}disk_percent'],
+      )!,
+      netRxPerSec: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}net_rx_per_sec'],
+      )!,
+      netTxPerSec: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}net_tx_per_sec'],
+      )!,
+      gpuPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}gpu_percent'],
+      ),
+      gpuTempC: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}gpu_temp_c'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+    );
+  }
+
+  @override
+  $SampleRecordsTable createAlias(String alias) {
+    return $SampleRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class SampleRecord extends DataClass implements Insertable<SampleRecord> {
+  final int id;
+  final String serverId;
+  final DateTime timestamp;
+  final double cpuPercent;
+  final double memPercent;
+  final double diskPercent;
+  final double netRxPerSec;
+  final double netTxPerSec;
+  final double? gpuPercent;
+  final double? gpuTempC;
+  final String status;
+  const SampleRecord({
+    required this.id,
+    required this.serverId,
+    required this.timestamp,
+    required this.cpuPercent,
+    required this.memPercent,
+    required this.diskPercent,
+    required this.netRxPerSec,
+    required this.netTxPerSec,
+    this.gpuPercent,
+    this.gpuTempC,
+    required this.status,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['server_id'] = Variable<String>(serverId);
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    map['cpu_percent'] = Variable<double>(cpuPercent);
+    map['mem_percent'] = Variable<double>(memPercent);
+    map['disk_percent'] = Variable<double>(diskPercent);
+    map['net_rx_per_sec'] = Variable<double>(netRxPerSec);
+    map['net_tx_per_sec'] = Variable<double>(netTxPerSec);
+    if (!nullToAbsent || gpuPercent != null) {
+      map['gpu_percent'] = Variable<double>(gpuPercent);
+    }
+    if (!nullToAbsent || gpuTempC != null) {
+      map['gpu_temp_c'] = Variable<double>(gpuTempC);
+    }
+    map['status'] = Variable<String>(status);
+    return map;
+  }
+
+  SampleRecordsCompanion toCompanion(bool nullToAbsent) {
+    return SampleRecordsCompanion(
+      id: Value(id),
+      serverId: Value(serverId),
+      timestamp: Value(timestamp),
+      cpuPercent: Value(cpuPercent),
+      memPercent: Value(memPercent),
+      diskPercent: Value(diskPercent),
+      netRxPerSec: Value(netRxPerSec),
+      netTxPerSec: Value(netTxPerSec),
+      gpuPercent: gpuPercent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gpuPercent),
+      gpuTempC: gpuTempC == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gpuTempC),
+      status: Value(status),
+    );
+  }
+
+  factory SampleRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SampleRecord(
+      id: serializer.fromJson<int>(json['id']),
+      serverId: serializer.fromJson<String>(json['serverId']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+      cpuPercent: serializer.fromJson<double>(json['cpuPercent']),
+      memPercent: serializer.fromJson<double>(json['memPercent']),
+      diskPercent: serializer.fromJson<double>(json['diskPercent']),
+      netRxPerSec: serializer.fromJson<double>(json['netRxPerSec']),
+      netTxPerSec: serializer.fromJson<double>(json['netTxPerSec']),
+      gpuPercent: serializer.fromJson<double?>(json['gpuPercent']),
+      gpuTempC: serializer.fromJson<double?>(json['gpuTempC']),
+      status: serializer.fromJson<String>(json['status']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'serverId': serializer.toJson<String>(serverId),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+      'cpuPercent': serializer.toJson<double>(cpuPercent),
+      'memPercent': serializer.toJson<double>(memPercent),
+      'diskPercent': serializer.toJson<double>(diskPercent),
+      'netRxPerSec': serializer.toJson<double>(netRxPerSec),
+      'netTxPerSec': serializer.toJson<double>(netTxPerSec),
+      'gpuPercent': serializer.toJson<double?>(gpuPercent),
+      'gpuTempC': serializer.toJson<double?>(gpuTempC),
+      'status': serializer.toJson<String>(status),
+    };
+  }
+
+  SampleRecord copyWith({
+    int? id,
+    String? serverId,
+    DateTime? timestamp,
+    double? cpuPercent,
+    double? memPercent,
+    double? diskPercent,
+    double? netRxPerSec,
+    double? netTxPerSec,
+    Value<double?> gpuPercent = const Value.absent(),
+    Value<double?> gpuTempC = const Value.absent(),
+    String? status,
+  }) => SampleRecord(
+    id: id ?? this.id,
+    serverId: serverId ?? this.serverId,
+    timestamp: timestamp ?? this.timestamp,
+    cpuPercent: cpuPercent ?? this.cpuPercent,
+    memPercent: memPercent ?? this.memPercent,
+    diskPercent: diskPercent ?? this.diskPercent,
+    netRxPerSec: netRxPerSec ?? this.netRxPerSec,
+    netTxPerSec: netTxPerSec ?? this.netTxPerSec,
+    gpuPercent: gpuPercent.present ? gpuPercent.value : this.gpuPercent,
+    gpuTempC: gpuTempC.present ? gpuTempC.value : this.gpuTempC,
+    status: status ?? this.status,
+  );
+  SampleRecord copyWithCompanion(SampleRecordsCompanion data) {
+    return SampleRecord(
+      id: data.id.present ? data.id.value : this.id,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      cpuPercent: data.cpuPercent.present
+          ? data.cpuPercent.value
+          : this.cpuPercent,
+      memPercent: data.memPercent.present
+          ? data.memPercent.value
+          : this.memPercent,
+      diskPercent: data.diskPercent.present
+          ? data.diskPercent.value
+          : this.diskPercent,
+      netRxPerSec: data.netRxPerSec.present
+          ? data.netRxPerSec.value
+          : this.netRxPerSec,
+      netTxPerSec: data.netTxPerSec.present
+          ? data.netTxPerSec.value
+          : this.netTxPerSec,
+      gpuPercent: data.gpuPercent.present
+          ? data.gpuPercent.value
+          : this.gpuPercent,
+      gpuTempC: data.gpuTempC.present ? data.gpuTempC.value : this.gpuTempC,
+      status: data.status.present ? data.status.value : this.status,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SampleRecord(')
+          ..write('id: $id, ')
+          ..write('serverId: $serverId, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('cpuPercent: $cpuPercent, ')
+          ..write('memPercent: $memPercent, ')
+          ..write('diskPercent: $diskPercent, ')
+          ..write('netRxPerSec: $netRxPerSec, ')
+          ..write('netTxPerSec: $netTxPerSec, ')
+          ..write('gpuPercent: $gpuPercent, ')
+          ..write('gpuTempC: $gpuTempC, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    serverId,
+    timestamp,
+    cpuPercent,
+    memPercent,
+    diskPercent,
+    netRxPerSec,
+    netTxPerSec,
+    gpuPercent,
+    gpuTempC,
+    status,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SampleRecord &&
+          other.id == this.id &&
+          other.serverId == this.serverId &&
+          other.timestamp == this.timestamp &&
+          other.cpuPercent == this.cpuPercent &&
+          other.memPercent == this.memPercent &&
+          other.diskPercent == this.diskPercent &&
+          other.netRxPerSec == this.netRxPerSec &&
+          other.netTxPerSec == this.netTxPerSec &&
+          other.gpuPercent == this.gpuPercent &&
+          other.gpuTempC == this.gpuTempC &&
+          other.status == this.status);
+}
+
+class SampleRecordsCompanion extends UpdateCompanion<SampleRecord> {
+  final Value<int> id;
+  final Value<String> serverId;
+  final Value<DateTime> timestamp;
+  final Value<double> cpuPercent;
+  final Value<double> memPercent;
+  final Value<double> diskPercent;
+  final Value<double> netRxPerSec;
+  final Value<double> netTxPerSec;
+  final Value<double?> gpuPercent;
+  final Value<double?> gpuTempC;
+  final Value<String> status;
+  const SampleRecordsCompanion({
+    this.id = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.cpuPercent = const Value.absent(),
+    this.memPercent = const Value.absent(),
+    this.diskPercent = const Value.absent(),
+    this.netRxPerSec = const Value.absent(),
+    this.netTxPerSec = const Value.absent(),
+    this.gpuPercent = const Value.absent(),
+    this.gpuTempC = const Value.absent(),
+    this.status = const Value.absent(),
+  });
+  SampleRecordsCompanion.insert({
+    this.id = const Value.absent(),
+    required String serverId,
+    required DateTime timestamp,
+    required double cpuPercent,
+    required double memPercent,
+    required double diskPercent,
+    required double netRxPerSec,
+    required double netTxPerSec,
+    this.gpuPercent = const Value.absent(),
+    this.gpuTempC = const Value.absent(),
+    required String status,
+  }) : serverId = Value(serverId),
+       timestamp = Value(timestamp),
+       cpuPercent = Value(cpuPercent),
+       memPercent = Value(memPercent),
+       diskPercent = Value(diskPercent),
+       netRxPerSec = Value(netRxPerSec),
+       netTxPerSec = Value(netTxPerSec),
+       status = Value(status);
+  static Insertable<SampleRecord> custom({
+    Expression<int>? id,
+    Expression<String>? serverId,
+    Expression<DateTime>? timestamp,
+    Expression<double>? cpuPercent,
+    Expression<double>? memPercent,
+    Expression<double>? diskPercent,
+    Expression<double>? netRxPerSec,
+    Expression<double>? netTxPerSec,
+    Expression<double>? gpuPercent,
+    Expression<double>? gpuTempC,
+    Expression<String>? status,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverId != null) 'server_id': serverId,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (cpuPercent != null) 'cpu_percent': cpuPercent,
+      if (memPercent != null) 'mem_percent': memPercent,
+      if (diskPercent != null) 'disk_percent': diskPercent,
+      if (netRxPerSec != null) 'net_rx_per_sec': netRxPerSec,
+      if (netTxPerSec != null) 'net_tx_per_sec': netTxPerSec,
+      if (gpuPercent != null) 'gpu_percent': gpuPercent,
+      if (gpuTempC != null) 'gpu_temp_c': gpuTempC,
+      if (status != null) 'status': status,
+    });
+  }
+
+  SampleRecordsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? serverId,
+    Value<DateTime>? timestamp,
+    Value<double>? cpuPercent,
+    Value<double>? memPercent,
+    Value<double>? diskPercent,
+    Value<double>? netRxPerSec,
+    Value<double>? netTxPerSec,
+    Value<double?>? gpuPercent,
+    Value<double?>? gpuTempC,
+    Value<String>? status,
+  }) {
+    return SampleRecordsCompanion(
+      id: id ?? this.id,
+      serverId: serverId ?? this.serverId,
+      timestamp: timestamp ?? this.timestamp,
+      cpuPercent: cpuPercent ?? this.cpuPercent,
+      memPercent: memPercent ?? this.memPercent,
+      diskPercent: diskPercent ?? this.diskPercent,
+      netRxPerSec: netRxPerSec ?? this.netRxPerSec,
+      netTxPerSec: netTxPerSec ?? this.netTxPerSec,
+      gpuPercent: gpuPercent ?? this.gpuPercent,
+      gpuTempC: gpuTempC ?? this.gpuTempC,
+      status: status ?? this.status,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    if (cpuPercent.present) {
+      map['cpu_percent'] = Variable<double>(cpuPercent.value);
+    }
+    if (memPercent.present) {
+      map['mem_percent'] = Variable<double>(memPercent.value);
+    }
+    if (diskPercent.present) {
+      map['disk_percent'] = Variable<double>(diskPercent.value);
+    }
+    if (netRxPerSec.present) {
+      map['net_rx_per_sec'] = Variable<double>(netRxPerSec.value);
+    }
+    if (netTxPerSec.present) {
+      map['net_tx_per_sec'] = Variable<double>(netTxPerSec.value);
+    }
+    if (gpuPercent.present) {
+      map['gpu_percent'] = Variable<double>(gpuPercent.value);
+    }
+    if (gpuTempC.present) {
+      map['gpu_temp_c'] = Variable<double>(gpuTempC.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SampleRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverId: $serverId, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('cpuPercent: $cpuPercent, ')
+          ..write('memPercent: $memPercent, ')
+          ..write('diskPercent: $diskPercent, ')
+          ..write('netRxPerSec: $netRxPerSec, ')
+          ..write('netTxPerSec: $netTxPerSec, ')
+          ..write('gpuPercent: $gpuPercent, ')
+          ..write('gpuTempC: $gpuTempC, ')
+          ..write('status: $status')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $ServerRecordsTable serverRecords = $ServerRecordsTable(this);
+  late final $SampleRecordsTable sampleRecords = $SampleRecordsTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    serverRecords,
+    sampleRecords,
+  ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'server_records',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('sample_records', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$ServerRecordsTableCreateCompanionBuilder =
+    ServerRecordsCompanion Function({
+      required String id,
+      required String name,
+      required String host,
+      required int port,
+      Value<String> serverVersion,
+      required String fingerprintHex,
+      required DateTime createdAt,
+      Value<DateTime?> lastSeen,
+      Value<bool> selected,
+      Value<int> rowid,
+    });
+typedef $$ServerRecordsTableUpdateCompanionBuilder =
+    ServerRecordsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> host,
+      Value<int> port,
+      Value<String> serverVersion,
+      Value<String> fingerprintHex,
+      Value<DateTime> createdAt,
+      Value<DateTime?> lastSeen,
+      Value<bool> selected,
+      Value<int> rowid,
+    });
+
+final class $$ServerRecordsTableReferences
+    extends BaseReferences<_$AppDatabase, $ServerRecordsTable, ServerRecord> {
+  $$ServerRecordsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$SampleRecordsTable, List<SampleRecord>>
+  _sampleRecordsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.sampleRecords,
+    aliasName: 'server_records__id__sample_records__server_id',
+  );
+
+  $$SampleRecordsTableProcessedTableManager get sampleRecordsRefs {
+    final manager = $$SampleRecordsTableTableManager(
+      $_db,
+      $_db.sampleRecords,
+    ).filter((f) => f.serverId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_sampleRecordsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ServerRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $ServerRecordsTable> {
+  $$ServerRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get host => $composableBuilder(
+    column: $table.host,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get port => $composableBuilder(
+    column: $table.port,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fingerprintHex => $composableBuilder(
+    column: $table.fingerprintHex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSeen => $composableBuilder(
+    column: $table.lastSeen,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get selected => $composableBuilder(
+    column: $table.selected,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> sampleRecordsRefs(
+    Expression<bool> Function($$SampleRecordsTableFilterComposer f) f,
+  ) {
+    final $$SampleRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sampleRecords,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SampleRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.sampleRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ServerRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ServerRecordsTable> {
+  $$ServerRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get host => $composableBuilder(
+    column: $table.host,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get port => $composableBuilder(
+    column: $table.port,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fingerprintHex => $composableBuilder(
+    column: $table.fingerprintHex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSeen => $composableBuilder(
+    column: $table.lastSeen,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get selected => $composableBuilder(
+    column: $table.selected,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ServerRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ServerRecordsTable> {
+  $$ServerRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get host =>
+      $composableBuilder(column: $table.host, builder: (column) => column);
+
+  GeneratedColumn<int> get port =>
+      $composableBuilder(column: $table.port, builder: (column) => column);
+
+  GeneratedColumn<String> get serverVersion => $composableBuilder(
+    column: $table.serverVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fingerprintHex => $composableBuilder(
+    column: $table.fingerprintHex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSeen =>
+      $composableBuilder(column: $table.lastSeen, builder: (column) => column);
+
+  GeneratedColumn<bool> get selected =>
+      $composableBuilder(column: $table.selected, builder: (column) => column);
+
+  Expression<T> sampleRecordsRefs<T extends Object>(
+    Expression<T> Function($$SampleRecordsTableAnnotationComposer a) f,
+  ) {
+    final $$SampleRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.sampleRecords,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SampleRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.sampleRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$ServerRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ServerRecordsTable,
+          ServerRecord,
+          $$ServerRecordsTableFilterComposer,
+          $$ServerRecordsTableOrderingComposer,
+          $$ServerRecordsTableAnnotationComposer,
+          $$ServerRecordsTableCreateCompanionBuilder,
+          $$ServerRecordsTableUpdateCompanionBuilder,
+          (ServerRecord, $$ServerRecordsTableReferences),
+          ServerRecord,
+          PrefetchHooks Function({bool sampleRecordsRefs})
+        > {
+  $$ServerRecordsTableTableManager(_$AppDatabase db, $ServerRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ServerRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ServerRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ServerRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> host = const Value.absent(),
+                Value<int> port = const Value.absent(),
+                Value<String> serverVersion = const Value.absent(),
+                Value<String> fingerprintHex = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> lastSeen = const Value.absent(),
+                Value<bool> selected = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ServerRecordsCompanion(
+                id: id,
+                name: name,
+                host: host,
+                port: port,
+                serverVersion: serverVersion,
+                fingerprintHex: fingerprintHex,
+                createdAt: createdAt,
+                lastSeen: lastSeen,
+                selected: selected,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String host,
+                required int port,
+                Value<String> serverVersion = const Value.absent(),
+                required String fingerprintHex,
+                required DateTime createdAt,
+                Value<DateTime?> lastSeen = const Value.absent(),
+                Value<bool> selected = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ServerRecordsCompanion.insert(
+                id: id,
+                name: name,
+                host: host,
+                port: port,
+                serverVersion: serverVersion,
+                fingerprintHex: fingerprintHex,
+                createdAt: createdAt,
+                lastSeen: lastSeen,
+                selected: selected,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ServerRecordsTable, ServerRecord>(table),
+                  $$ServerRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sampleRecordsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (sampleRecordsRefs) db.sampleRecords,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (sampleRecordsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ServerRecord,
+                      $ServerRecordsTable,
+                      SampleRecord,
+                      $SampleRecordsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$ServerRecordsTableReferences
+                          ._sampleRecordsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$ServerRecordsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).sampleRecordsRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'server_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ServerRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ServerRecordsTable,
+      ServerRecord,
+      $$ServerRecordsTableFilterComposer,
+      $$ServerRecordsTableOrderingComposer,
+      $$ServerRecordsTableAnnotationComposer,
+      $$ServerRecordsTableCreateCompanionBuilder,
+      $$ServerRecordsTableUpdateCompanionBuilder,
+      (ServerRecord, $$ServerRecordsTableReferences),
+      ServerRecord,
+      PrefetchHooks Function({bool sampleRecordsRefs})
+    >;
+typedef $$SampleRecordsTableCreateCompanionBuilder =
+    SampleRecordsCompanion Function({
+      Value<int> id,
+      required String serverId,
+      required DateTime timestamp,
+      required double cpuPercent,
+      required double memPercent,
+      required double diskPercent,
+      required double netRxPerSec,
+      required double netTxPerSec,
+      Value<double?> gpuPercent,
+      Value<double?> gpuTempC,
+      required String status,
+    });
+typedef $$SampleRecordsTableUpdateCompanionBuilder =
+    SampleRecordsCompanion Function({
+      Value<int> id,
+      Value<String> serverId,
+      Value<DateTime> timestamp,
+      Value<double> cpuPercent,
+      Value<double> memPercent,
+      Value<double> diskPercent,
+      Value<double> netRxPerSec,
+      Value<double> netTxPerSec,
+      Value<double?> gpuPercent,
+      Value<double?> gpuTempC,
+      Value<String> status,
+    });
+
+final class $$SampleRecordsTableReferences
+    extends BaseReferences<_$AppDatabase, $SampleRecordsTable, SampleRecord> {
+  $$SampleRecordsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ServerRecordsTable _serverIdTable(_$AppDatabase db) => db
+      .serverRecords
+      .createAlias('sample_records__server_id__server_records__id');
+
+  $$ServerRecordsTableProcessedTableManager get serverId {
+    final $_column = $_itemColumn<String>('server_id')!;
+
+    final manager = $$ServerRecordsTableTableManager(
+      $_db,
+      $_db.serverRecords,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_serverIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SampleRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $SampleRecordsTable> {
+  $$SampleRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get cpuPercent => $composableBuilder(
+    column: $table.cpuPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get memPercent => $composableBuilder(
+    column: $table.memPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get diskPercent => $composableBuilder(
+    column: $table.diskPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get netRxPerSec => $composableBuilder(
+    column: $table.netRxPerSec,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get netTxPerSec => $composableBuilder(
+    column: $table.netTxPerSec,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gpuPercent => $composableBuilder(
+    column: $table.gpuPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get gpuTempC => $composableBuilder(
+    column: $table.gpuTempC,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ServerRecordsTableFilterComposer get serverId {
+    final $$ServerRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SampleRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SampleRecordsTable> {
+  $$SampleRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get cpuPercent => $composableBuilder(
+    column: $table.cpuPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get memPercent => $composableBuilder(
+    column: $table.memPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get diskPercent => $composableBuilder(
+    column: $table.diskPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get netRxPerSec => $composableBuilder(
+    column: $table.netRxPerSec,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get netTxPerSec => $composableBuilder(
+    column: $table.netTxPerSec,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gpuPercent => $composableBuilder(
+    column: $table.gpuPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get gpuTempC => $composableBuilder(
+    column: $table.gpuTempC,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ServerRecordsTableOrderingComposer get serverId {
+    final $$ServerRecordsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableOrderingComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SampleRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SampleRecordsTable> {
+  $$SampleRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<double> get cpuPercent => $composableBuilder(
+    column: $table.cpuPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get memPercent => $composableBuilder(
+    column: $table.memPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get diskPercent => $composableBuilder(
+    column: $table.diskPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get netRxPerSec => $composableBuilder(
+    column: $table.netRxPerSec,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get netTxPerSec => $composableBuilder(
+    column: $table.netTxPerSec,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get gpuPercent => $composableBuilder(
+    column: $table.gpuPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get gpuTempC =>
+      $composableBuilder(column: $table.gpuTempC, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  $$ServerRecordsTableAnnotationComposer get serverId {
+    final $$ServerRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SampleRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SampleRecordsTable,
+          SampleRecord,
+          $$SampleRecordsTableFilterComposer,
+          $$SampleRecordsTableOrderingComposer,
+          $$SampleRecordsTableAnnotationComposer,
+          $$SampleRecordsTableCreateCompanionBuilder,
+          $$SampleRecordsTableUpdateCompanionBuilder,
+          (SampleRecord, $$SampleRecordsTableReferences),
+          SampleRecord,
+          PrefetchHooks Function({bool serverId})
+        > {
+  $$SampleRecordsTableTableManager(_$AppDatabase db, $SampleRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SampleRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SampleRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SampleRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> serverId = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<double> cpuPercent = const Value.absent(),
+                Value<double> memPercent = const Value.absent(),
+                Value<double> diskPercent = const Value.absent(),
+                Value<double> netRxPerSec = const Value.absent(),
+                Value<double> netTxPerSec = const Value.absent(),
+                Value<double?> gpuPercent = const Value.absent(),
+                Value<double?> gpuTempC = const Value.absent(),
+                Value<String> status = const Value.absent(),
+              }) => SampleRecordsCompanion(
+                id: id,
+                serverId: serverId,
+                timestamp: timestamp,
+                cpuPercent: cpuPercent,
+                memPercent: memPercent,
+                diskPercent: diskPercent,
+                netRxPerSec: netRxPerSec,
+                netTxPerSec: netTxPerSec,
+                gpuPercent: gpuPercent,
+                gpuTempC: gpuTempC,
+                status: status,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String serverId,
+                required DateTime timestamp,
+                required double cpuPercent,
+                required double memPercent,
+                required double diskPercent,
+                required double netRxPerSec,
+                required double netTxPerSec,
+                Value<double?> gpuPercent = const Value.absent(),
+                Value<double?> gpuTempC = const Value.absent(),
+                required String status,
+              }) => SampleRecordsCompanion.insert(
+                id: id,
+                serverId: serverId,
+                timestamp: timestamp,
+                cpuPercent: cpuPercent,
+                memPercent: memPercent,
+                diskPercent: diskPercent,
+                netRxPerSec: netRxPerSec,
+                netTxPerSec: netTxPerSec,
+                gpuPercent: gpuPercent,
+                gpuTempC: gpuTempC,
+                status: status,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SampleRecordsTable, SampleRecord>(table),
+                  $$SampleRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({serverId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (serverId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.serverId,
+                        referencedTable: $$SampleRecordsTableReferences
+                            ._serverIdTable(db),
+                        referencedColumn: $$SampleRecordsTableReferences
+                            ._serverIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SampleRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SampleRecordsTable,
+      SampleRecord,
+      $$SampleRecordsTableFilterComposer,
+      $$SampleRecordsTableOrderingComposer,
+      $$SampleRecordsTableAnnotationComposer,
+      $$SampleRecordsTableCreateCompanionBuilder,
+      $$SampleRecordsTableUpdateCompanionBuilder,
+      (SampleRecord, $$SampleRecordsTableReferences),
+      SampleRecord,
+      PrefetchHooks Function({bool serverId})
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$ServerRecordsTableTableManager get serverRecords =>
+      $$ServerRecordsTableTableManager(_db, _db.serverRecords);
+  $$SampleRecordsTableTableManager get sampleRecords =>
+      $$SampleRecordsTableTableManager(_db, _db.sampleRecords);
+}

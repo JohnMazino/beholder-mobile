@@ -1,23 +1,27 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../../app/providers.dart';
 import '../../core/pairing/pairing_payload.dart';
+import '../connection/connection_screen.dart';
 
 /// Initial screen: scan a pairing QR or paste the payload manually.
-class PairingScreen extends StatefulWidget {
+class PairingScreen extends ConsumerStatefulWidget {
   const PairingScreen({super.key, this.cameraEnabled = true});
 
   /// Set to false in widget tests and on platforms without camera support.
   final bool cameraEnabled;
 
   @override
-  State<PairingScreen> createState() => _PairingScreenState();
+  ConsumerState<PairingScreen> createState() => _PairingScreenState();
 }
 
-class _PairingScreenState extends State<PairingScreen> {
+class _PairingScreenState extends ConsumerState<PairingScreen> {
   late final TextEditingController _input;
   MobileScannerController? _scanner;
   bool _handling = false;
@@ -100,7 +104,6 @@ class _PairingScreenState extends State<PairingScreen> {
   Future<void> _showPayloadSheet(PairingPayload payload) {
     FocusManager.instance.primaryFocus?.unfocus();
 
-    final messenger = ScaffoldMessenger.of(context);
     final theme = Theme.of(context);
 
     return showModalBottomSheet<void>(
@@ -134,11 +137,14 @@ class _PairingScreenState extends State<PairingScreen> {
               FilledButton(
                 onPressed: () {
                   Navigator.of(sheetContext).pop();
-                  messenger.showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Подключение к серверу появится на следующем шаге',
-                      ),
+                  unawaited(
+                    ref
+                        .read(connectionControllerProvider.notifier)
+                        .connect(payload),
+                  );
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ConnectionScreen(),
                     ),
                   );
                 },

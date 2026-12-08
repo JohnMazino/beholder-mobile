@@ -7,7 +7,7 @@ The app connects to an agent over HTTPS/WebSocket, shows live server metrics and
 stores its own history locally. The initial scaffold is in place; pairing and
 dashboard screens are next.
 
-## Status
+## Status (M1)
 
 - Flutter project created (`android`, `ios`, `linux`).
 - Pairing screen:
@@ -15,7 +15,13 @@ dashboard screens are next.
   - manual payload/link paste with clipboard button;
   - `bh1:` payload v1/v2 decoder with mDNS host derivation;
   - server confirmation sheet.
-- Next: establish the TLS/WebSocket connection and build the dashboard.
+- Connection core:
+  - TLS certificate pinning (`sha256(cert.der)[0..16]`);
+  - REST client for `/api/v1/info`, `/api/v1/metrics` and Docker logs;
+  - mDNS discovery (`_beholder._tcp`);
+  - server/token storage with Drift + secure storage;
+  - first connected screen with CPU/RAM/disk/network/GPU/Docker summary.
+- Next: WebSocket live dashboard, reconnect/backoff, history charts.
 - Target protocol: pairing payload v2 + snapshot schema v2 from
   [`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).
 
