@@ -7,6 +7,7 @@ import '../../core/models/agent_info.dart';
 import '../../core/models/server_profile.dart';
 import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
+import '../history/history_section.dart';
 
 class ConnectionScreen extends ConsumerWidget {
   const ConnectionScreen({super.key});
@@ -337,6 +338,8 @@ class _ConnectedView extends StatelessWidget {
                 : 'недоступен',
             detail: docker.available ? '' : docker.error,
           ),
+          const SizedBox(height: 8),
+          HistorySection(serverId: server.id, refreshKey: snapshot.timestamp),
           if (snapshot.alerts.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text('Алерты', style: theme.textTheme.titleMedium),

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../models/history_point.dart';
 import '../models/server_profile.dart';
 import '../models/snapshot.dart';
 import 'app_database.dart';
@@ -148,6 +149,57 @@ class ServerRepository {
       ..orderBy([(table) => OrderingTerm.asc(table.timestamp)])
       ..limit(limit);
     return query.get();
+  }
+
+  /// Returns downsampled history for charts.
+  ///
+  /// SQLite stores drift's DateTime columns as Unix seconds. Grouping by a
+  /// bucket keeps the payload small even for a 30-day range.
+  Future<List<HistoryPoint>> historyPoints(
+    String serverId, {
+    required DateTime since,
+    int maxPoints = 240,
+  }) async {
+    final now = DateTime.now().toUtc();
+    final durationSeconds = now.difference(since.toUtc()).inSeconds;
+    final bucketSeconds = (durationSeconds ~/ maxPoints)
+        .clamp(10, 1 << 31)
+        .toInt();
+
+    final rows = await _db
+        .customSelect(
+          'SELECT CAST(timestamp / ? AS INTEGER) * ? AS bucket, '
+          'AVG(cpu_percent) AS cpu, AVG(mem_percent) AS mem, '
+          'AVG(disk_percent) AS disk, AVG(net_rx_per_sec) AS rx, '
+          'AVG(net_tx_per_sec) AS tx, AVG(gpu_percent) AS gpu '
+          'FROM sample_records '
+          'WHERE server_id = ? AND timestamp >= ? '
+          'GROUP BY bucket ORDER BY bucket',
+          variables: [
+            Variable.withInt(bucketSeconds),
+            Variable.withInt(bucketSeconds),
+            Variable.withString(serverId),
+            Variable.withDateTime(since.toUtc()),
+          ],
+        )
+        .get();
+
+    return rows
+        .map(
+          (row) => HistoryPoint(
+            timestamp: DateTime.fromMillisecondsSinceEpoch(
+              row.read<int>('bucket') * 1000,
+              isUtc: true,
+            ),
+            cpuPercent: row.read<double?>('cpu') ?? 0,
+            memPercent: row.read<double?>('mem') ?? 0,
+            diskPercent: row.read<double?>('disk') ?? 0,
+            netRxPerSec: row.read<double?>('rx') ?? 0,
+            netTxPerSec: row.read<double?>('tx') ?? 0,
+            gpuPercent: row.read<double?>('gpu'),
+          ),
+        )
+        .toList(growable: false);
   }
 
   Future<void> pruneSamplesBefore(DateTime before) {

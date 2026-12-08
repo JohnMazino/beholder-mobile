@@ -69,6 +69,7 @@ class ConnectionController extends Notifier<ConnectionState> {
   bool _manualDisconnect = false;
   bool _paused = false;
   DateTime? _lastSampleAt;
+  DateTime? _lastPruneAt;
 
   @override
   ConnectionState build() {
@@ -354,7 +355,17 @@ class ConnectionController extends Notifier<ConnectionState> {
 
   Future<void> _persistSample(Snapshot snapshot) async {
     try {
-      await ref.read(serverRepositoryProvider).saveSample(snapshot);
+      final repository = ref.read(serverRepositoryProvider);
+      await repository.saveSample(snapshot);
+
+      final now = DateTime.now();
+      if (_lastPruneAt == null ||
+          now.difference(_lastPruneAt!) >= const Duration(hours: 6)) {
+        _lastPruneAt = now;
+        await repository.pruneSamplesBefore(
+          now.toUtc().subtract(const Duration(days: 30)),
+        );
+      }
     } catch (_) {
       // History is best-effort; live UI must not fail because of storage.
     }

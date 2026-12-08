@@ -26,9 +26,13 @@ dashboard screens are next.
 - Live dashboard:
   - WebSocket `/api/v1/stream` with reconnect/backoff;
   - pause/resume on app lifecycle;
-  - CPU/RAM/disk/network/GPU/Docker cards, progress bars and alerts;
-  - samples persisted every 10 seconds for history.
-- Next: history charts and range selection (M3).
+  - CPU/RAM/disk/network/GPU/Docker cards, progress bars and alerts.
+- History (M3):
+  - samples persisted every 10 seconds, kept for 30 days;
+  - on-read SQLite aggregation into chart buckets;
+  - 1h / 6h / 24h / 7d / 30d ranges;
+  - custom CPU/RAM/disk line chart without extra chart dependencies.
+- Next: Docker details, alerts polish and onboarding (M4/M5).
 - Target protocol: pairing payload v2 + snapshot schema v2 from
   [`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).
 

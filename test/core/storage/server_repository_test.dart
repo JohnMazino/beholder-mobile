@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:beholder_mobile/core/models/metrics.dart';
 import 'package:beholder_mobile/core/models/snapshot.dart';
 import 'package:beholder_mobile/core/storage/app_database.dart';
 import 'package:beholder_mobile/core/storage/server_repository.dart';
@@ -110,5 +111,45 @@ void main() {
     );
     expect(samples, hasLength(1));
     expect(samples.first.serverId, 'srv_one');
+  });
+
+  test('aggregates history points', () async {
+    await repository.saveServer(
+      id: 'srv_one',
+      name: 'one',
+      host: '192.0.2.10',
+      port: 8787,
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      serverVersion: '0.3.0',
+      token: 'token-one',
+    );
+
+    final now = DateTime.now().toUtc();
+    Future<void> save(DateTime timestamp, double cpu) {
+      return repository.saveSample(
+        Snapshot(
+          timestamp: timestamp,
+          server: const ServerInfo(id: 'srv_one'),
+          cpu: CpuInfo(usagePercent: cpu),
+          memory: const MemoryInfo(usedPercent: 50),
+          disks: const [DiskInfo(usedPercent: 40)],
+        ),
+      );
+    }
+
+    await save(now.subtract(const Duration(minutes: 50)), 10);
+    await save(now.subtract(const Duration(minutes: 30)), 20);
+    await save(now.subtract(const Duration(minutes: 10)), 30);
+
+    final points = await repository.historyPoints(
+      'srv_one',
+      since: now.subtract(const Duration(hours: 1)),
+      maxPoints: 10,
+    );
+
+    expect(points, isNotEmpty);
+    expect(points.last.cpuPercent, greaterThan(0));
+    expect(points.last.memPercent, 50);
+    expect(points.last.diskPercent, 40);
   });
 }
