@@ -10,7 +10,12 @@ dashboard screens are next.
 ## Status
 
 - Flutter project created (`android`, `ios`, `linux`).
-- Placeholder home screen.
+- Pairing screen:
+  - camera QR scanning on Android/iOS (`mobile_scanner`);
+  - manual payload/link paste with clipboard button;
+  - `bh1:` payload v1/v2 decoder with mDNS host derivation;
+  - server confirmation sheet.
+- Next: establish the TLS/WebSocket connection and build the dashboard.
 - Target protocol: pairing payload v2 + snapshot schema v2 from
   [`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).
 
