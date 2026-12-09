@@ -12,15 +12,15 @@ class GpuScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(connectionControllerProvider);
-    if (state is! ConnectionConnected) {
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('GPU')),
         body: const Center(child: Text('Нет активного подключения')),
       );
     }
 
-    final gpus = state.snapshot.gpus;
+    final gpus = snapshot.gpus;
     return Scaffold(
       appBar: AppBar(title: const Text('GPU')),
       body: gpus.isEmpty
@@ -34,7 +34,7 @@ class GpuScreen extends ConsumerWidget {
               ),
               children: [
                 for (final gpu in gpus)
-                  _GpuCard(gpu: gpu, timestamp: state.snapshot.timestamp),
+                  _GpuCard(gpu: gpu, timestamp: snapshot.timestamp),
               ],
             ),
     );

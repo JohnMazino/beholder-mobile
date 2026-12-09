@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'json.dart';
 import 'metrics.dart';
 
@@ -40,10 +42,12 @@ class Snapshot {
     this.collectorStatus = const CollectorStatus(),
     this.status = 'ok',
     this.alerts = const [],
+    this.rawJson,
   });
 
   factory Snapshot.fromJson(Map<String, dynamic> json) {
     return Snapshot(
+      rawJson: jsonEncode(json),
       schema: asInt(json['schema']),
       timestamp: parseTimestamp(json['timestamp']),
       server: ServerInfo.fromJson(asMap(json['server'])),
@@ -115,6 +119,9 @@ class Snapshot {
   final CollectorStatus collectorStatus;
   final String status;
   final List<Alert> alerts;
+
+  /// Original JSON received from the agent, used for the offline cache.
+  final String? rawJson;
 
   bool get isOk => status == 'ok';
 

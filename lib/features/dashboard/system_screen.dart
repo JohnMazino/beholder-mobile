@@ -13,15 +13,14 @@ class SystemScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(connectionControllerProvider);
-    if (state is! ConnectionConnected) {
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Система')),
         body: const Center(child: Text('Нет активного подключения')),
       );
     }
 
-    final snapshot = state.snapshot;
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -36,8 +35,8 @@ class SystemScreen extends ConsumerWidget {
         children: [
           _HostCard(
             snapshot: snapshot,
-            version: state.info.server.version,
-            fallbackUptime: state.info.health.uptimeSec,
+            version: snapshot.server.version,
+            fallbackUptime: snapshot.host.uptimeSec,
           ),
           const SizedBox(height: 8),
           _CpuCard(cpu: snapshot.cpu),

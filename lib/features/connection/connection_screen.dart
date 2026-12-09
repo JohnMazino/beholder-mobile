@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/connection_controller.dart';
 import '../../app/providers.dart';
-import '../../core/models/agent_info.dart';
 import '../../core/models/server_profile.dart';
 import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
@@ -32,7 +31,7 @@ class ConnectionScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Подключение'),
         actions: [
-          if (state is ConnectionConnected)
+          if (state is ConnectionConnected || state is ConnectionOffline)
             IconButton(
               onPressed: () {
                 Navigator.of(context).push(
@@ -42,7 +41,9 @@ class ConnectionScreen extends ConsumerWidget {
               icon: const Icon(Icons.memory),
               tooltip: 'Система',
             ),
-          if (state is ConnectionConnected || state is ConnectionError)
+          if (state is ConnectionConnected ||
+              state is ConnectionOffline ||
+              state is ConnectionError)
             IconButton(
               onPressed: () {
                 ref.read(connectionControllerProvider.notifier).disconnect();
@@ -61,7 +62,6 @@ class ConnectionScreen extends ConsumerWidget {
         ),
         ConnectionConnected(
           :final server,
-          :final info,
           :final snapshot,
           :final host,
           :final port,
@@ -69,13 +69,29 @@ class ConnectionScreen extends ConsumerWidget {
         ) =>
           _ConnectedView(
             server: server,
-            info: info,
             snapshot: snapshot,
             host: host,
             port: port,
             reconnecting: reconnecting,
             onRefresh: () =>
                 ref.read(connectionControllerProvider.notifier).refresh(),
+          ),
+        ConnectionOffline(
+          :final server,
+          :final snapshot,
+          :final host,
+          :final port,
+          :final savedAt,
+        ) =>
+          _ConnectedView(
+            server: server,
+            snapshot: snapshot,
+            host: host,
+            port: port,
+            offline: true,
+            savedAt: savedAt,
+            onRefresh: () =>
+                ref.read(connectionControllerProvider.notifier).retry(),
           ),
         ConnectionError(:final message, :final host, :final port) => _ErrorView(
           message: message,
@@ -295,20 +311,22 @@ class _ErrorView extends StatelessWidget {
 class _ConnectedView extends StatelessWidget {
   const _ConnectedView({
     required this.server,
-    required this.info,
     required this.snapshot,
     required this.host,
     required this.port,
-    required this.reconnecting,
     required this.onRefresh,
+    this.reconnecting = false,
+    this.offline = false,
+    this.savedAt,
   });
 
   final ServerProfile server;
-  final AgentInfo info;
   final Snapshot snapshot;
   final String host;
   final int port;
   final bool reconnecting;
+  final bool offline;
+  final DateTime? savedAt;
   final Future<void> Function() onRefresh;
 
   @override
@@ -331,6 +349,38 @@ class _ConnectedView extends StatelessWidget {
             16 + MediaQuery.viewPaddingOf(context).bottom,
           ),
           children: [
+            if (offline)
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.cloud_off_outlined,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        savedAt == null
+                            ? 'Нет связи. Показаны последние данные.'
+                            : 'Нет связи · данные на ${_formatTime(savedAt!)}',
+                        style: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: onRefresh,
+                      child: const Text('Повторить'),
+                    ),
+                  ],
+                ),
+              ),
             if (reconnecting)
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
@@ -368,11 +418,14 @@ class _ConnectedView extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            server.name,
+                            server.displayName,
                             style: theme.textTheme.titleLarge,
                           ),
                         ),
-                        _LiveBadge(reconnecting: reconnecting),
+                        _LiveBadge(
+                          reconnecting: reconnecting,
+                          offline: offline,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -392,7 +445,7 @@ class _ConnectedView extends StatelessWidget {
                         const SizedBox(width: 6),
                         Text('Статус: ${snapshot.status}'),
                         const Spacer(),
-                        Text(formatUptime(info.health.uptimeSec)),
+                        Text(formatUptime(snapshot.host.uptimeSec)),
                       ],
                     ),
                     if (snapshot.alerts.isNotEmpty) ...[
@@ -547,7 +600,7 @@ class _ConnectedView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRefresh,
               icon: const Icon(Icons.refresh),
-              label: const Text('Обновить'),
+              label: Text(offline ? 'Повторить' : 'Обновить'),
             ),
             const SizedBox(height: 8),
             Text(
@@ -628,13 +681,23 @@ class _MetricCard extends StatelessWidget {
 }
 
 class _LiveBadge extends StatelessWidget {
-  const _LiveBadge({required this.reconnecting});
+  const _LiveBadge({required this.reconnecting, this.offline = false});
 
   final bool reconnecting;
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
-    final color = reconnecting ? Colors.orange : Colors.green;
+    final color = offline
+        ? Theme.of(context).colorScheme.outline
+        : reconnecting
+        ? Colors.orange
+        : Colors.green;
+    final label = offline
+        ? 'OFFLINE'
+        : reconnecting
+        ? 'RECONNECTING'
+        : 'LIVE';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -645,13 +708,17 @@ class _LiveBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            reconnecting ? Icons.sync : Icons.circle,
+            offline
+                ? Icons.cloud_off_outlined
+                : reconnecting
+                ? Icons.sync
+                : Icons.circle,
             size: 10,
             color: color,
           ),
           const SizedBox(width: 6),
           Text(
-            reconnecting ? 'RECONNECTING' : 'LIVE',
+            label,
             style: TextStyle(
               color: color,
               fontWeight: FontWeight.w600,
@@ -755,4 +822,10 @@ class _ManualAddressDialogState extends State<_ManualAddressDialog> {
       ],
     );
   }
+}
+
+String _formatTime(DateTime value) {
+  final local = value.toLocal();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(local.hour)}:${two(local.minute)}';
 }

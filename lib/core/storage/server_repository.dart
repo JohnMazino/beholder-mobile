@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 
 import '../models/history_point.dart';
@@ -5,6 +7,13 @@ import '../models/server_profile.dart';
 import '../models/snapshot.dart';
 import 'app_database.dart';
 import 'token_store.dart';
+
+class CachedSnapshot {
+  const CachedSnapshot({required this.snapshot, required this.savedAt});
+
+  final Snapshot snapshot;
+  final DateTime savedAt;
+}
 
 class ServerRepository {
   ServerRepository(this._db, this._tokens);
@@ -105,10 +114,44 @@ class ServerRepository {
         _db.sampleRecords,
       )..where((table) => table.serverId.equals(id))).go();
       await (_db.delete(
+        _db.snapshotCacheRecords,
+      )..where((table) => table.serverId.equals(id))).go();
+      await (_db.delete(
         _db.serverRecords,
       )..where((table) => table.id.equals(id))).go();
     });
     await _tokens.delete(id);
+  }
+
+  Future<void> saveSnapshotCache(String serverId, Snapshot snapshot) async {
+    final json = snapshot.rawJson;
+    if (json == null || json.isEmpty) return;
+    await _db
+        .into(_db.snapshotCacheRecords)
+        .insertOnConflictUpdate(
+          SnapshotCacheRecordsCompanion.insert(
+            serverId: serverId,
+            json: json,
+            savedAt: DateTime.now().toUtc(),
+          ),
+        );
+  }
+
+  Future<CachedSnapshot?> cachedSnapshot(String serverId) async {
+    final query = _db.select(_db.snapshotCacheRecords)
+      ..where((table) => table.serverId.equals(serverId));
+    final row = await query.getSingleOrNull();
+    if (row == null) return null;
+    try {
+      final decoded = jsonDecode(row.json);
+      if (decoded is! Map<String, dynamic>) return null;
+      return CachedSnapshot(
+        snapshot: Snapshot.fromJson(decoded),
+        savedAt: row.savedAt,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<String?> tokenForServer(String id) => _tokens.read(id);

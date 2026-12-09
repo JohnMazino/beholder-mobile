@@ -1638,6 +1638,278 @@ class SettingsRecordsCompanion extends UpdateCompanion<SettingsRecord> {
   }
 }
 
+class $SnapshotCacheRecordsTable extends SnapshotCacheRecords
+    with TableInfo<$SnapshotCacheRecordsTable, SnapshotCacheRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SnapshotCacheRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES server_records (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _jsonMeta = const VerificationMeta('json');
+  @override
+  late final GeneratedColumn<String> json = GeneratedColumn<String>(
+    'json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _savedAtMeta = const VerificationMeta(
+    'savedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> savedAt = GeneratedColumn<DateTime>(
+    'saved_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [serverId, json, savedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'snapshot_cache_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SnapshotCacheRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverIdMeta);
+    }
+    if (data.containsKey('json')) {
+      context.handle(
+        _jsonMeta,
+        json.isAcceptableOrUnknown(data['json']!, _jsonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jsonMeta);
+    }
+    if (data.containsKey('saved_at')) {
+      context.handle(
+        _savedAtMeta,
+        savedAt.isAcceptableOrUnknown(data['saved_at']!, _savedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_savedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {serverId};
+  @override
+  SnapshotCacheRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SnapshotCacheRecord(
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      )!,
+      json: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}json'],
+      )!,
+      savedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}saved_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SnapshotCacheRecordsTable createAlias(String alias) {
+    return $SnapshotCacheRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class SnapshotCacheRecord extends DataClass
+    implements Insertable<SnapshotCacheRecord> {
+  final String serverId;
+  final String json;
+  final DateTime savedAt;
+  const SnapshotCacheRecord({
+    required this.serverId,
+    required this.json,
+    required this.savedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['server_id'] = Variable<String>(serverId);
+    map['json'] = Variable<String>(json);
+    map['saved_at'] = Variable<DateTime>(savedAt);
+    return map;
+  }
+
+  SnapshotCacheRecordsCompanion toCompanion(bool nullToAbsent) {
+    return SnapshotCacheRecordsCompanion(
+      serverId: Value(serverId),
+      json: Value(json),
+      savedAt: Value(savedAt),
+    );
+  }
+
+  factory SnapshotCacheRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SnapshotCacheRecord(
+      serverId: serializer.fromJson<String>(json['serverId']),
+      json: serializer.fromJson<String>(json['json']),
+      savedAt: serializer.fromJson<DateTime>(json['savedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'serverId': serializer.toJson<String>(serverId),
+      'json': serializer.toJson<String>(json),
+      'savedAt': serializer.toJson<DateTime>(savedAt),
+    };
+  }
+
+  SnapshotCacheRecord copyWith({
+    String? serverId,
+    String? json,
+    DateTime? savedAt,
+  }) => SnapshotCacheRecord(
+    serverId: serverId ?? this.serverId,
+    json: json ?? this.json,
+    savedAt: savedAt ?? this.savedAt,
+  );
+  SnapshotCacheRecord copyWithCompanion(SnapshotCacheRecordsCompanion data) {
+    return SnapshotCacheRecord(
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      json: data.json.present ? data.json.value : this.json,
+      savedAt: data.savedAt.present ? data.savedAt.value : this.savedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SnapshotCacheRecord(')
+          ..write('serverId: $serverId, ')
+          ..write('json: $json, ')
+          ..write('savedAt: $savedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(serverId, json, savedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SnapshotCacheRecord &&
+          other.serverId == this.serverId &&
+          other.json == this.json &&
+          other.savedAt == this.savedAt);
+}
+
+class SnapshotCacheRecordsCompanion
+    extends UpdateCompanion<SnapshotCacheRecord> {
+  final Value<String> serverId;
+  final Value<String> json;
+  final Value<DateTime> savedAt;
+  final Value<int> rowid;
+  const SnapshotCacheRecordsCompanion({
+    this.serverId = const Value.absent(),
+    this.json = const Value.absent(),
+    this.savedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SnapshotCacheRecordsCompanion.insert({
+    required String serverId,
+    required String json,
+    required DateTime savedAt,
+    this.rowid = const Value.absent(),
+  }) : serverId = Value(serverId),
+       json = Value(json),
+       savedAt = Value(savedAt);
+  static Insertable<SnapshotCacheRecord> custom({
+    Expression<String>? serverId,
+    Expression<String>? json,
+    Expression<DateTime>? savedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (serverId != null) 'server_id': serverId,
+      if (json != null) 'json': json,
+      if (savedAt != null) 'saved_at': savedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SnapshotCacheRecordsCompanion copyWith({
+    Value<String>? serverId,
+    Value<String>? json,
+    Value<DateTime>? savedAt,
+    Value<int>? rowid,
+  }) {
+    return SnapshotCacheRecordsCompanion(
+      serverId: serverId ?? this.serverId,
+      json: json ?? this.json,
+      savedAt: savedAt ?? this.savedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (json.present) {
+      map['json'] = Variable<String>(json.value);
+    }
+    if (savedAt.present) {
+      map['saved_at'] = Variable<DateTime>(savedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SnapshotCacheRecordsCompanion(')
+          ..write('serverId: $serverId, ')
+          ..write('json: $json, ')
+          ..write('savedAt: $savedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1646,6 +1918,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SettingsRecordsTable settingsRecords = $SettingsRecordsTable(
     this,
   );
+  late final $SnapshotCacheRecordsTable snapshotCacheRecords =
+      $SnapshotCacheRecordsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1654,6 +1928,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     serverRecords,
     sampleRecords,
     settingsRecords,
+    snapshotCacheRecords,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1663,6 +1938,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('sample_records', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'server_records',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('snapshot_cache_records', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -1721,6 +2003,31 @@ final class $$ServerRecordsTableReferences
     ).filter((f) => f.serverId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_sampleRecordsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $SnapshotCacheRecordsTable,
+    List<SnapshotCacheRecord>
+  >
+  _snapshotCacheRecordsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.snapshotCacheRecords,
+        aliasName: 'server_records__id__snapshot_cache_records__server_id',
+      );
+
+  $$SnapshotCacheRecordsTableProcessedTableManager
+  get snapshotCacheRecordsRefs {
+    final manager = $$SnapshotCacheRecordsTableTableManager(
+      $_db,
+      $_db.snapshotCacheRecords,
+    ).filter((f) => f.serverId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _snapshotCacheRecordsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -1812,6 +2119,31 @@ class $$ServerRecordsTableFilterComposer
           }) => $$SampleRecordsTableFilterComposer(
             $db: $db,
             $table: $db.sampleRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> snapshotCacheRecordsRefs(
+    Expression<bool> Function($$SnapshotCacheRecordsTableFilterComposer f) f,
+  ) {
+    final $$SnapshotCacheRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.snapshotCacheRecords,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SnapshotCacheRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.snapshotCacheRecords,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1969,6 +2301,32 @@ class $$ServerRecordsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> snapshotCacheRecordsRefs<T extends Object>(
+    Expression<T> Function($$SnapshotCacheRecordsTableAnnotationComposer a) f,
+  ) {
+    final $$SnapshotCacheRecordsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.snapshotCacheRecords,
+          getReferencedColumn: (t) => t.serverId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SnapshotCacheRecordsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.snapshotCacheRecords,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ServerRecordsTableTableManager
@@ -1984,7 +2342,10 @@ class $$ServerRecordsTableTableManager
           $$ServerRecordsTableUpdateCompanionBuilder,
           (ServerRecord, $$ServerRecordsTableReferences),
           ServerRecord,
-          PrefetchHooks Function({bool sampleRecordsRefs})
+          PrefetchHooks Function({
+            bool sampleRecordsRefs,
+            bool snapshotCacheRecordsRefs,
+          })
         > {
   $$ServerRecordsTableTableManager(_$AppDatabase db, $ServerRecordsTable table)
     : super(
@@ -2065,39 +2426,61 @@ class $$ServerRecordsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({sampleRecordsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (sampleRecordsRefs) db.sampleRecords,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (sampleRecordsRefs)
-                    await $_getPrefetchedDataByColumns<
-                      ServerRecord,
-                      $ServerRecordsTable,
-                      SampleRecord,
-                      $SampleRecordsTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ServerRecordsTableReferences
-                          ._sampleRecordsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ServerRecordsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).sampleRecordsRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'server_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({sampleRecordsRefs = false, snapshotCacheRecordsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (sampleRecordsRefs) db.sampleRecords,
+                    if (snapshotCacheRecordsRefs) db.snapshotCacheRecords,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (sampleRecordsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ServerRecord,
+                          $ServerRecordsTable,
+                          SampleRecord,
+                          $SampleRecordsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ServerRecordsTableReferences
+                              ._sampleRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ServerRecordsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).sampleRecordsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'server_id',
+                          typedResults: items,
+                        ),
+                      if (snapshotCacheRecordsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ServerRecord,
+                          $ServerRecordsTable,
+                          SnapshotCacheRecord,
+                          $SnapshotCacheRecordsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ServerRecordsTableReferences
+                              ._snapshotCacheRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ServerRecordsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).snapshotCacheRecordsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'server_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2114,7 +2497,10 @@ typedef $$ServerRecordsTableProcessedTableManager =
       $$ServerRecordsTableUpdateCompanionBuilder,
       (ServerRecord, $$ServerRecordsTableReferences),
       ServerRecord,
-      PrefetchHooks Function({bool sampleRecordsRefs})
+      PrefetchHooks Function({
+        bool sampleRecordsRefs,
+        bool snapshotCacheRecordsRefs,
+      })
     >;
 typedef $$SampleRecordsTableCreateCompanionBuilder =
     SampleRecordsCompanion Function({
@@ -2730,6 +3116,303 @@ typedef $$SettingsRecordsTableProcessedTableManager =
       SettingsRecord,
       PrefetchHooks Function()
     >;
+typedef $$SnapshotCacheRecordsTableCreateCompanionBuilder =
+    SnapshotCacheRecordsCompanion Function({
+      required String serverId,
+      required String json,
+      required DateTime savedAt,
+      Value<int> rowid,
+    });
+typedef $$SnapshotCacheRecordsTableUpdateCompanionBuilder =
+    SnapshotCacheRecordsCompanion Function({
+      Value<String> serverId,
+      Value<String> json,
+      Value<DateTime> savedAt,
+      Value<int> rowid,
+    });
+
+final class $$SnapshotCacheRecordsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SnapshotCacheRecordsTable,
+          SnapshotCacheRecord
+        > {
+  $$SnapshotCacheRecordsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ServerRecordsTable _serverIdTable(_$AppDatabase db) => db
+      .serverRecords
+      .createAlias('snapshot_cache_records__server_id__server_records__id');
+
+  $$ServerRecordsTableProcessedTableManager get serverId {
+    final $_column = $_itemColumn<String>('server_id')!;
+
+    final manager = $$ServerRecordsTableTableManager(
+      $_db,
+      $_db.serverRecords,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_serverIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SnapshotCacheRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $SnapshotCacheRecordsTable> {
+  $$SnapshotCacheRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ServerRecordsTableFilterComposer get serverId {
+    final $$ServerRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SnapshotCacheRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SnapshotCacheRecordsTable> {
+  $$SnapshotCacheRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get json => $composableBuilder(
+    column: $table.json,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get savedAt => $composableBuilder(
+    column: $table.savedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ServerRecordsTableOrderingComposer get serverId {
+    final $$ServerRecordsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableOrderingComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SnapshotCacheRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SnapshotCacheRecordsTable> {
+  $$SnapshotCacheRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get json =>
+      $composableBuilder(column: $table.json, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get savedAt =>
+      $composableBuilder(column: $table.savedAt, builder: (column) => column);
+
+  $$ServerRecordsTableAnnotationComposer get serverId {
+    final $$ServerRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SnapshotCacheRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SnapshotCacheRecordsTable,
+          SnapshotCacheRecord,
+          $$SnapshotCacheRecordsTableFilterComposer,
+          $$SnapshotCacheRecordsTableOrderingComposer,
+          $$SnapshotCacheRecordsTableAnnotationComposer,
+          $$SnapshotCacheRecordsTableCreateCompanionBuilder,
+          $$SnapshotCacheRecordsTableUpdateCompanionBuilder,
+          (SnapshotCacheRecord, $$SnapshotCacheRecordsTableReferences),
+          SnapshotCacheRecord,
+          PrefetchHooks Function({bool serverId})
+        > {
+  $$SnapshotCacheRecordsTableTableManager(
+    _$AppDatabase db,
+    $SnapshotCacheRecordsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SnapshotCacheRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SnapshotCacheRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SnapshotCacheRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> serverId = const Value.absent(),
+                Value<String> json = const Value.absent(),
+                Value<DateTime> savedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SnapshotCacheRecordsCompanion(
+                serverId: serverId,
+                json: json,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String serverId,
+                required String json,
+                required DateTime savedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => SnapshotCacheRecordsCompanion.insert(
+                serverId: serverId,
+                json: json,
+                savedAt: savedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SnapshotCacheRecordsTable, SnapshotCacheRecord>(
+                    table,
+                  ),
+                  $$SnapshotCacheRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({serverId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (serverId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.serverId,
+                        referencedTable: $$SnapshotCacheRecordsTableReferences
+                            ._serverIdTable(db),
+                        referencedColumn: $$SnapshotCacheRecordsTableReferences
+                            ._serverIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SnapshotCacheRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SnapshotCacheRecordsTable,
+      SnapshotCacheRecord,
+      $$SnapshotCacheRecordsTableFilterComposer,
+      $$SnapshotCacheRecordsTableOrderingComposer,
+      $$SnapshotCacheRecordsTableAnnotationComposer,
+      $$SnapshotCacheRecordsTableCreateCompanionBuilder,
+      $$SnapshotCacheRecordsTableUpdateCompanionBuilder,
+      (SnapshotCacheRecord, $$SnapshotCacheRecordsTableReferences),
+      SnapshotCacheRecord,
+      PrefetchHooks Function({bool serverId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2740,4 +3423,6 @@ class $AppDatabaseManager {
       $$SampleRecordsTableTableManager(_db, _db.sampleRecords);
   $$SettingsRecordsTableTableManager get settingsRecords =>
       $$SettingsRecordsTableTableManager(_db, _db.settingsRecords);
+  $$SnapshotCacheRecordsTableTableManager get snapshotCacheRecords =>
+      $$SnapshotCacheRecordsTableTableManager(_db, _db.snapshotCacheRecords);
 }

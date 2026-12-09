@@ -11,15 +11,15 @@ class NetworkScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(connectionControllerProvider);
-    if (state is! ConnectionConnected) {
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Сеть')),
         body: const Center(child: Text('Нет активного подключения')),
       );
     }
 
-    final interfaces = [...state.snapshot.network]
+    final interfaces = [...snapshot.network]
       ..sort((a, b) {
         if (a.up != b.up) return a.up ? -1 : 1;
         return a.iface.compareTo(b.iface);
@@ -41,8 +41,8 @@ class NetworkScreen extends ConsumerWidget {
                 for (final item in interfaces) _InterfaceCard(interface: item),
                 const SizedBox(height: 8),
                 Text(
-                  'Суммарно: ↓ ${formatRate(state.snapshot.totalNetworkRxPerSec)}  '
-                  '↑ ${formatRate(state.snapshot.totalNetworkTxPerSec)}',
+                  'Суммарно: ↓ ${formatRate(snapshot.totalNetworkRxPerSec)}  '
+                  '↑ ${formatRate(snapshot.totalNetworkTxPerSec)}',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall,
                 ),

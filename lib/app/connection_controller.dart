@@ -52,6 +52,24 @@ final class ConnectionConnected extends ConnectionState {
   final bool reconnecting;
 }
 
+final class ConnectionOffline extends ConnectionState {
+  const ConnectionOffline({
+    required this.server,
+    required this.snapshot,
+    required this.host,
+    required this.port,
+    required this.savedAt,
+    this.cause,
+  });
+
+  final ServerProfile server;
+  final Snapshot snapshot;
+  final String host;
+  final int port;
+  final DateTime savedAt;
+  final Object? cause;
+}
+
 final class ConnectionError extends ConnectionState {
   const ConnectionError({
     required this.message,
@@ -77,6 +95,7 @@ class ConnectionController extends Notifier<ConnectionState> {
   bool _paused = false;
   DateTime? _lastSampleAt;
   DateTime? _lastPruneAt;
+  DateTime? _lastCacheAt;
 
   @override
   ConnectionState build() {
@@ -300,6 +319,24 @@ class ConnectionController extends Notifier<ConnectionState> {
       }
     }
 
+    final server = _lastServer;
+    if (server != null) {
+      final cached = await ref
+          .read(serverRepositoryProvider)
+          .cachedSnapshot(server.id);
+      if (cached != null) {
+        state = ConnectionOffline(
+          server: server,
+          snapshot: cached.snapshot,
+          host: lastCandidate?.host ?? server.host,
+          port: lastCandidate?.port ?? server.port,
+          savedAt: cached.savedAt,
+          cause: lastError,
+        );
+        return;
+      }
+    }
+
     state = ConnectionError(
       message: _messageFor(lastError ?? Exception('Нет доступных адресов')),
       cause: lastError,
@@ -374,6 +411,7 @@ class ConnectionController extends Notifier<ConnectionState> {
       );
       await repository.selectServer(id);
       await repository.saveSample(snapshot);
+      await repository.saveSnapshotCache(id, snapshot);
 
       final profile = await repository.selectedServer();
       if (profile == null) {
@@ -438,6 +476,25 @@ class ConnectionController extends Notifier<ConnectionState> {
       _lastSampleAt = now;
       unawaited(_persistSample(snapshot));
     }
+    unawaited(_cacheSnapshotThrottled(snapshot));
+  }
+
+  Future<void> _cacheSnapshotThrottled(Snapshot snapshot) async {
+    final server = _lastServer;
+    if (server == null) return;
+    final now = DateTime.now();
+    if (_lastCacheAt != null &&
+        now.difference(_lastCacheAt!) < const Duration(seconds: 30)) {
+      return;
+    }
+    _lastCacheAt = now;
+    try {
+      await ref
+          .read(serverRepositoryProvider)
+          .saveSnapshotCache(server.id, snapshot);
+    } catch (_) {
+      // Offline cache is best-effort.
+    }
   }
 
   Future<void> _persistSample(Snapshot snapshot) async {
@@ -468,10 +525,7 @@ class ConnectionController extends Notifier<ConnectionState> {
     _reconnectTimer?.cancel();
 
     if (_reconnectAttempt >= 6) {
-      state = ConnectionError(
-        message: 'Соединение потеряно. Проверьте сеть и повторите.',
-        cause: error,
-      );
+      unawaited(_goOffline(current, error));
       return;
     }
 
@@ -494,13 +548,38 @@ class ConnectionController extends Notifier<ConnectionState> {
     });
   }
 
+  Future<void> _goOffline(ConnectionConnected current, Object? error) async {
+    try {
+      await ref
+          .read(serverRepositoryProvider)
+          .saveSnapshotCache(current.server.id, current.snapshot);
+    } catch (_) {
+      // Offline cache is best-effort.
+    }
+    if (state is! ConnectionConnected) return;
+    _resetConnection();
+    state = ConnectionOffline(
+      server: current.server,
+      snapshot: current.snapshot,
+      host: current.host,
+      port: current.port,
+      savedAt: DateTime.now(),
+      cause: error,
+    );
+  }
+
   Future<void> retry() async {
     final payload = _lastPayload;
     if (payload != null) {
       await connect(payload);
       return;
     }
-    final server = _lastServer;
+    final server =
+        _lastServer ??
+        switch (state) {
+          ConnectionOffline(:final server) => server,
+          _ => null,
+        };
     if (server != null) {
       await connectToServer(server);
     }
@@ -523,6 +602,7 @@ class ConnectionController extends Notifier<ConnectionState> {
       final snapshot = await client.metrics();
       final repository = ref.read(serverRepositoryProvider);
       await repository.saveSample(snapshot);
+      await repository.saveSnapshotCache(current.server.id, snapshot);
       await repository.updateLastSeen(current.server.id, snapshot.timestamp);
       state = ConnectionConnected(
         server: current.server,
@@ -547,6 +627,8 @@ class ConnectionController extends Notifier<ConnectionState> {
     if (state is ConnectionConnected) {
       _reconnectAttempt = 0;
       _startStream();
+    } else if (state is ConnectionOffline) {
+      unawaited(retry());
     }
   }
 
@@ -595,6 +677,15 @@ class ConnectionController extends Notifier<ConnectionState> {
     }
     return 'Ошибка подключения: $error';
   }
+}
+
+/// Returns the snapshot from a live or offline connection state.
+Snapshot? snapshotOf(ConnectionState state) {
+  return switch (state) {
+    ConnectionConnected(:final snapshot) => snapshot,
+    ConnectionOffline(:final snapshot) => snapshot,
+    _ => null,
+  };
 }
 
 /// Converts a saved fingerprint hex string to bytes for reconnecting without

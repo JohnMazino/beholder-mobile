@@ -45,14 +45,26 @@ class SettingsRecords extends Table {
   Set<Column> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [ServerRecords, SampleRecords, SettingsRecords])
+class SnapshotCacheRecords extends Table {
+  TextColumn get serverId =>
+      text().references(ServerRecords, #id, onDelete: KeyAction.cascade)();
+  TextColumn get json => text()();
+  DateTimeColumn get savedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {serverId};
+}
+
+@DriftDatabase(
+  tables: [ServerRecords, SampleRecords, SettingsRecords, SnapshotCacheRecords],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'beholder'));
 
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +80,9 @@ class AppDatabase extends _$AppDatabase {
         await migrator.addColumn(serverRecords, serverRecords.customName);
         await migrator.addColumn(sampleRecords, sampleRecords.swapPercent);
         await migrator.createTable(settingsRecords);
+      }
+      if (from < 4) {
+        await migrator.createTable(snapshotCacheRecords);
       }
     },
   );

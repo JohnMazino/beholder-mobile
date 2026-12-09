@@ -12,15 +12,15 @@ class CpuScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(connectionControllerProvider);
-    if (state is! ConnectionConnected) {
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('CPU')),
         body: const Center(child: Text('Нет активного подключения')),
       );
     }
 
-    final cpu = state.snapshot.cpu;
+    final cpu = snapshot.cpu;
     final theme = Theme.of(context);
     final maxCore = cpu.perCore.isEmpty
         ? 0.0
@@ -70,7 +70,7 @@ class CpuScreen extends ConsumerWidget {
                   const SizedBox(height: 8),
                   MetricSparkline(
                     value: cpu.usagePercent,
-                    timestamp: state.snapshot.timestamp,
+                    timestamp: snapshot.timestamp,
                     color: theme.colorScheme.primary,
                     maxValue: 100,
                   ),

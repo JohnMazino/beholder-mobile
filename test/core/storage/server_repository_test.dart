@@ -154,6 +154,36 @@ void main() {
     expect(points.last.diskPercent, 40);
   });
 
+  test('caches and restores the last snapshot', () async {
+    await repository.saveServer(
+      id: 'srv_one',
+      name: 'one',
+      host: '192.0.2.10',
+      port: 8787,
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      serverVersion: '0.3.0',
+      token: 'token-one',
+    );
+
+    final snapshot = Snapshot.fromJson({
+      'timestamp': DateTime.utc(2026, 12, 8, 10).toIso8601String(),
+      'server': {'id': 'srv_one', 'name': 'one'},
+      'cpu': {'usage_percent': 12.5},
+      'memory': {'used_percent': 40.0},
+    });
+
+    await repository.saveSnapshotCache('srv_one', snapshot);
+    final cached = await repository.cachedSnapshot('srv_one');
+
+    expect(cached, isNotNull);
+    expect(cached!.snapshot.cpu.usagePercent, 12.5);
+    expect(cached.snapshot.memory.usedPercent, 40);
+    expect(cached.savedAt, isNotNull);
+
+    await repository.deleteServer('srv_one');
+    expect(await repository.cachedSnapshot('srv_one'), isNull);
+  });
+
   test('renames a server and edits its address', () async {
     await repository.saveServer(
       id: 'srv_one',

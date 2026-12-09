@@ -27,8 +27,8 @@ class _ProcessesScreenState extends ConsumerState<ProcessesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(connectionControllerProvider);
-    if (state is! ConnectionConnected) {
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Процессы')),
         body: const Center(child: Text('Нет активного подключения')),
@@ -37,7 +37,7 @@ class _ProcessesScreenState extends ConsumerState<ProcessesScreen> {
 
     final query = _search.text.trim().toLowerCase();
     final filtered =
-        state.snapshot.processes.where((process) {
+        snapshot.processes.where((process) {
           if (query.isEmpty) return true;
           return process.name.toLowerCase().contains(query) ||
               process.commandLine.toLowerCase().contains(query) ||
@@ -47,7 +47,7 @@ class _ProcessesScreenState extends ConsumerState<ProcessesScreen> {
               ? b.cpuPercent.compareTo(a.cpuPercent)
               : b.memoryPercent.compareTo(a.memoryPercent),
         );
-    final total = state.snapshot.processes.length;
+    final total = snapshot.processes.length;
 
     return Scaffold(
       appBar: AppBar(title: Text('Процессы ($total)')),

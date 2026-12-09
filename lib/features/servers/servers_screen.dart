@@ -82,7 +82,12 @@ class _ServersScreenState extends ConsumerState<ServersScreen>
     if (confirmed != true) return;
 
     final state = ref.read(connectionControllerProvider);
-    if (state is ConnectionConnected && state.server.id == server.id) {
+    final activeServer = switch (state) {
+      ConnectionConnected(:final server) => server,
+      ConnectionOffline(:final server) => server,
+      _ => null,
+    };
+    if (activeServer?.id == server.id) {
       ref.read(connectionControllerProvider.notifier).disconnect();
     }
     await ref.read(serverRepositoryProvider).deleteServer(server.id);

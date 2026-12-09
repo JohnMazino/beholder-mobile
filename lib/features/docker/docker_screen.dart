@@ -11,16 +11,16 @@ class DockerScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(connectionControllerProvider);
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
 
-    if (state is! ConnectionConnected) {
+    if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Docker')),
         body: const Center(child: Text('Нет активного подключения')),
       );
     }
 
-    final docker = state.snapshot.docker;
+    final docker = snapshot.docker;
     final containers = [...docker.containers]
       ..sort((a, b) {
         if (a.isRunning != b.isRunning) return a.isRunning ? -1 : 1;

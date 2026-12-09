@@ -11,15 +11,14 @@ class StorageScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(connectionControllerProvider);
-    if (state is! ConnectionConnected) {
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Диски')),
         body: const Center(child: Text('Нет активного подключения')),
       );
     }
 
-    final snapshot = state.snapshot;
     final theme = Theme.of(context);
 
     return Scaffold(

@@ -66,10 +66,10 @@ class _ContainerDetailScreenState extends ConsumerState<ContainerDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(connectionControllerProvider);
-    final container = state is ConnectionConnected
-        ? _findContainer(state.snapshot.docker, widget.containerId)
-        : null;
+    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    final container = snapshot == null
+        ? null
+        : _findContainer(snapshot.docker, widget.containerId);
     final theme = Theme.of(context);
 
     return Scaffold(
