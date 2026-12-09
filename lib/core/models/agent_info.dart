@@ -11,9 +11,11 @@ class AgentInfo {
     this.health = const HealthInfo(),
     this.collectorStatus = const CollectorStatus(),
     this.network = const NetworkStatus(),
+    this.token,
   });
 
   factory AgentInfo.fromJson(Map<String, dynamic> json) {
+    final tokenJson = json['token'];
     return AgentInfo(
       server: ServerInfo.fromJson(asMap(json['server'])),
       schema: asInt(json['schema']),
@@ -24,6 +26,9 @@ class AgentInfo {
         asMap(json['collector_status']),
       ),
       network: NetworkStatus.fromJson(asMap(json['network'])),
+      token: tokenJson is Map<String, dynamic>
+          ? TokenInfo.fromJson(tokenJson)
+          : null,
     );
   }
 
@@ -34,6 +39,25 @@ class AgentInfo {
   final HealthInfo health;
   final CollectorStatus collectorStatus;
   final NetworkStatus network;
+  final TokenInfo? token;
+}
+
+class TokenInfo {
+  const TokenInfo({this.id = '', this.device = '', this.expiresAt});
+
+  factory TokenInfo.fromJson(Map<String, dynamic> json) {
+    final expiry = asStringOrNull(json['expires_at']);
+    final parsed = expiry == null ? null : parseTimestamp(expiry);
+    return TokenInfo(
+      id: asString(json['id']),
+      device: asString(json['device']),
+      expiresAt: parsed != null && parsed.year > 1 ? parsed : null,
+    );
+  }
+
+  final String id;
+  final String device;
+  final DateTime? expiresAt;
 }
 
 class HealthInfo {

@@ -8,11 +8,15 @@ import 'package:http/io_client.dart';
 
 /// Thrown when the server certificate does not match the fingerprint from QR.
 class CertificateMismatchException implements Exception {
-  const CertificateMismatchException([
+  const CertificateMismatchException({
     this.message = 'Сертификат сервера не совпадает с fingerprint из QR',
-  ]);
+    this.expectedHex = '',
+    this.observedHex = '',
+  });
 
   final String message;
+  final String expectedHex;
+  final String observedHex;
 
   @override
   String toString() => message;
@@ -34,6 +38,7 @@ class PinnedHttpClient {
 
     _httpClient.badCertificateCallback = (cert, host, port) {
       final digest = sha256.convert(cert.der).bytes;
+      _observedFingerprint = Uint8List.fromList(digest.sublist(0, 16));
       final matches = _constantTimeEquals(digest, _fingerprint);
       if (!matches) {
         _certificateRejected = true;
@@ -49,9 +54,21 @@ class PinnedHttpClient {
   late final http.Client rest;
   bool _certificateRejected = false;
   bool _closed = false;
+  Uint8List? _observedFingerprint;
 
   bool get certificateRejected => _certificateRejected;
   HttpClient get ioClient => _httpClient;
+
+  String get expectedFingerprintHex => _hex(_fingerprint);
+  String get observedFingerprintHex =>
+      _observedFingerprint == null ? '' : _hex(_observedFingerprint!);
+
+  CertificateMismatchException _mismatch() {
+    return CertificateMismatchException(
+      expectedHex: expectedFingerprintHex,
+      observedHex: observedFingerprintHex,
+    );
+  }
 
   /// Runs an action and converts TLS failures caused by pinning into
   /// [CertificateMismatchException].
@@ -59,25 +76,25 @@ class PinnedHttpClient {
     try {
       return await action();
     } on HandshakeException {
-      throw const CertificateMismatchException();
+      throw _mismatch();
     } on TlsException {
       if (_certificateRejected) {
-        throw const CertificateMismatchException();
+        throw _mismatch();
       }
       rethrow;
     } on http.ClientException {
       if (_certificateRejected) {
-        throw const CertificateMismatchException();
+        throw _mismatch();
       }
       rethrow;
     } on WebSocketException {
       if (_certificateRejected) {
-        throw const CertificateMismatchException();
+        throw _mismatch();
       }
       rethrow;
     } on SocketException {
       if (_certificateRejected) {
-        throw const CertificateMismatchException();
+        throw _mismatch();
       }
       rethrow;
     }
@@ -92,6 +109,10 @@ class PinnedHttpClient {
       // Ignore cleanup errors.
     }
     _httpClient.close(force: true);
+  }
+
+  static String _hex(List<int> bytes) {
+    return bytes.map((value) => value.toRadixString(16).padLeft(2, '0')).join();
   }
 
   static bool _constantTimeEquals(List<int> actual, List<int> expected) {

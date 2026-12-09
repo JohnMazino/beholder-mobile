@@ -5,7 +5,10 @@ import '../../app/connection_controller.dart';
 import '../../app/providers.dart';
 import '../../core/models/server_profile.dart';
 import '../../core/models/snapshot.dart';
+import '../../core/network/agent_client.dart';
+import '../../core/network/pinned_http_client.dart';
 import '../../shared/format.dart';
+import '../pairing/pairing_screen.dart';
 import '../dashboard/collector_issues_card.dart';
 import '../dashboard/cpu_screen.dart';
 import '../dashboard/gpu_screen.dart';
@@ -93,15 +96,120 @@ class ConnectionScreen extends ConsumerWidget {
             onRefresh: () =>
                 ref.read(connectionControllerProvider.notifier).retry(),
           ),
-        ConnectionError(:final message, :final host, :final port) => _ErrorView(
-          message: message,
-          onRetry: () =>
-              ref.read(connectionControllerProvider.notifier).retry(),
-          onManualAddress: () => _editAddress(context, ref, host, port),
-          onBack: () => Navigator.of(context).maybePop(),
-        ),
+        ConnectionError(
+          :final message,
+          :final cause,
+          :final host,
+          :final port,
+        ) =>
+          _ErrorView(
+            message: message,
+            cause: cause,
+            onRetry: () =>
+                ref.read(connectionControllerProvider.notifier).retry(),
+            onManualAddress: () => _editAddress(context, ref, host, port),
+            onRepair: () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(builder: (_) => const PairingScreen()),
+              );
+            },
+            onTrustFingerprint:
+                cause is CertificateMismatchException &&
+                    cause.observedHex.isNotEmpty
+                ? () => _confirmTrust(context, ref, cause)
+                : null,
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
       },
     );
+  }
+
+  Future<void> _confirmTrust(
+    BuildContext context,
+    WidgetRef ref,
+    CertificateMismatchException error,
+  ) async {
+    final expected = error.observedHex.length >= 8
+        ? error.observedHex.substring(0, 8)
+        : error.observedHex;
+    final input = TextEditingController();
+    String? validation;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              title: const Text('Доверять новому сертификату?'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Делайте это только если вы переустанавливали агент '
+                      'или меняли его сертификат.',
+                    ),
+                    const SizedBox(height: 12),
+                    const Text('Старый fingerprint:'),
+                    SelectableText(
+                      error.expectedHex,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('Новый fingerprint:'),
+                    SelectableText(
+                      error.observedHex,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: input,
+                      decoration: InputDecoration(
+                        labelText: 'Введите первые 8 символов нового',
+                        errorText: validation,
+                      ),
+                      autocorrect: false,
+                      enableSuggestions: false,
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
+                  child: const Text('Отмена'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    if (input.text.trim().toLowerCase() !=
+                        expected.toLowerCase()) {
+                      setDialogState(
+                        () => validation = 'Не совпадает с новым fingerprint',
+                      );
+                      return;
+                    }
+                    Navigator.of(dialogContext).pop(true);
+                  },
+                  child: const Text('Доверять'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+    input.dispose();
+    if (confirmed != true) return;
+    await ref
+        .read(connectionControllerProvider.notifier)
+        .trustNewFingerprint(error.observedHex);
   }
 
   Future<void> _editAddress(
@@ -252,19 +360,29 @@ class _SkeletonCard extends StatelessWidget {
 class _ErrorView extends StatelessWidget {
   const _ErrorView({
     required this.message,
+    required this.cause,
     required this.onRetry,
     required this.onManualAddress,
+    required this.onRepair,
+    required this.onTrustFingerprint,
     required this.onBack,
   });
 
   final String message;
+  final Object? cause;
   final VoidCallback onRetry;
   final VoidCallback onManualAddress;
+  final VoidCallback onRepair;
+  final VoidCallback? onTrustFingerprint;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final mismatch = cause is CertificateMismatchException
+        ? cause as CertificateMismatchException
+        : null;
+    final unauthorized = cause is AgentUnauthorizedException;
 
     return Center(
       child: SingleChildScrollView(
@@ -277,13 +395,53 @@ class _ErrorView extends StatelessWidget {
             Text('Не удалось подключиться', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            Text(
-              'Если сервер в локальной сети, выключите VPN на телефоне '
-              'или укажите его LAN-адрес вручную.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
+            if (mismatch != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                color: theme.colorScheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Сертификат сервера изменился',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: theme.colorScheme.onErrorContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Если вы переустанавливали агент или меняли его '
+                        'public_host, сертификат мог быть перегенерирован.',
+                        style: TextStyle(
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      SelectableText(
+                        'Было:  ${mismatch.expectedHex}\n'
+                        'Стало: ${mismatch.observedHex.isEmpty ? 'не удалось получить' : mismatch.observedHex}',
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 12,
+                          color: theme.colorScheme.onErrorContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: 12),
+              Text(
+                'Если сервер в локальной сети, выключите VPN на телефоне '
+                'или укажите его LAN-адрес вручную.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
             const SizedBox(height: 20),
             Wrap(
               spacing: 12,
@@ -299,6 +457,21 @@ class _ErrorView extends StatelessWidget {
                   onPressed: onRetry,
                   child: const Text('Повторить'),
                 ),
+                if (mismatch != null) ...[
+                  OutlinedButton(
+                    onPressed: onRepair,
+                    child: const Text('Спарить заново'),
+                  ),
+                  if (onTrustFingerprint != null)
+                    FilledButton.tonal(
+                      onPressed: onTrustFingerprint,
+                      child: const Text('Доверять новому'),
+                    ),
+                ] else if (unauthorized)
+                  OutlinedButton(
+                    onPressed: onRepair,
+                    child: const Text('Спарить заново'),
+                  ),
               ],
             ),
           ],

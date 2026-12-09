@@ -548,6 +548,37 @@ class ConnectionController extends Notifier<ConnectionState> {
     });
   }
 
+  /// Accepts a new certificate fingerprint after the user explicitly confirms
+  /// that the server was reinstalled or its certificate was rotated.
+  Future<void> trustNewFingerprint(String fingerprintHex) async {
+    final server = _lastServer;
+    if (server == null) {
+      state = const ConnectionError(
+        message: 'Спарьте устройство заново, чтобы принять новый сертификат.',
+      );
+      return;
+    }
+
+    final repository = ref.read(serverRepositoryProvider);
+    await repository.updateFingerprint(server.id, fingerprintHex);
+    final servers = await repository.listServers();
+    ServerProfile? updated;
+    for (final item in servers) {
+      if (item.id == server.id) {
+        updated = item;
+        break;
+      }
+    }
+    if (updated == null) {
+      state = const ConnectionError(
+        message: 'Не удалось обновить сертификат сервера.',
+      );
+      return;
+    }
+    _lastServer = updated;
+    await connectToServer(updated);
+  }
+
   Future<void> _goOffline(ConnectionConnected current, Object? error) async {
     try {
       await ref

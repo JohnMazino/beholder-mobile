@@ -37,10 +37,27 @@ void main() {
     expect(info.network.localIps, ['192.168.1.10']);
   });
 
+  test('parses token metadata', () {
+    final info = AgentInfo.fromJson({
+      'server': {'id': 'srv_test'},
+      'token': {
+        'id': 'tok_1',
+        'device': 'phone',
+        'expires_at': '2027-01-01T00:00:00Z',
+      },
+    });
+
+    expect(info.token, isNotNull);
+    expect(info.token!.device, 'phone');
+    expect(info.token!.id, 'tok_1');
+    expect(info.token!.expiresAt, DateTime.utc(2027, 1, 1));
+  });
+
   test('parses missing info fields safely', () {
     final info = AgentInfo.fromJson({});
     expect(info.server.id, isEmpty);
     expect(info.health.uptimeSec, 0);
     expect(info.network.localIps, isEmpty);
+    expect(info.token, isNull);
   });
 }

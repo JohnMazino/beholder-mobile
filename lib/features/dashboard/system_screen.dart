@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/connection_controller.dart';
 import '../../app/providers.dart';
+import '../../core/models/agent_info.dart';
 import '../../core/models/metrics.dart';
 import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
@@ -13,7 +14,9 @@ class SystemScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final snapshot = snapshotOf(ref.watch(connectionControllerProvider));
+    final state = ref.watch(connectionControllerProvider);
+    final snapshot = snapshotOf(state);
+    final token = state is ConnectionConnected ? state.info.token : null;
     if (snapshot == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Система')),
@@ -42,6 +45,10 @@ class SystemScreen extends ConsumerWidget {
           _CpuCard(cpu: snapshot.cpu),
           const SizedBox(height: 8),
           _MemoryCard(memory: snapshot.memory),
+          if (token != null) ...[
+            const SizedBox(height: 8),
+            _TokenCard(token: token),
+          ],
           if (snapshot.fans.isNotEmpty || snapshot.power.isNotEmpty) ...[
             const SizedBox(height: 8),
             _SensorsCard(fans: snapshot.fans, power: snapshot.power),
@@ -292,6 +299,54 @@ class _MemoryCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _TokenCard extends StatelessWidget {
+  const _TokenCard({required this.token});
+
+  final TokenInfo token;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final expiresAt = token.expiresAt;
+    final daysLeft = expiresAt?.difference(DateTime.now()).inDays;
+    final warning = expiresAt != null && daysLeft != null && daysLeft <= 7;
+
+    return _SectionCard(
+      icon: Icons.key_outlined,
+      title: 'Доступ',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (token.device.isNotEmpty)
+            _InfoRow(label: 'Устройство', value: token.device),
+          if (token.id.isNotEmpty) _InfoRow(label: 'Token ID', value: token.id),
+          _InfoRow(
+            label: 'Действует',
+            value: expiresAt == null
+                ? 'бессрочно'
+                : 'до ${_formatDate(expiresAt)}'
+                      '${daysLeft != null ? ' ($daysLeft дн.)' : ''}',
+          ),
+          if (warning) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Токен скоро истечёт. Спарьте устройство заново, чтобы '
+              'не потерять доступ.',
+              style: theme.textTheme.bodySmall?.copyWith(color: Colors.orange),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _formatDate(DateTime value) {
+  final local = value.toLocal();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${two(local.day)}.${two(local.month)}.${local.year}';
 }
 
 class _SensorsCard extends StatelessWidget {

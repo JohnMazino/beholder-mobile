@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../core/models/server_profile.dart';
 import '../../shared/format.dart';
 import '../connection/connection_screen.dart';
+import '../diagnostics/diagnostics_screen.dart';
 import '../pairing/pairing_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -55,6 +56,14 @@ class _ServersScreenState extends ConsumerState<ServersScreen>
     await Navigator.of(
       context,
     ).push(MaterialPageRoute<void>(builder: (_) => const ConnectionScreen()));
+  }
+
+  Future<void> _diagnostics(ServerProfile server) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => DiagnosticsScreen(server: server),
+      ),
+    );
   }
 
   Future<void> _delete(ServerProfile server) async {
@@ -141,6 +150,7 @@ class _ServersScreenState extends ConsumerState<ServersScreen>
                   _ServerCard(
                     server: server,
                     onTap: () => _connect(server),
+                    onDiagnostics: () => _diagnostics(server),
                     onDelete: () => _delete(server),
                   ),
               ],
@@ -215,11 +225,13 @@ class _ServerCard extends StatelessWidget {
   const _ServerCard({
     required this.server,
     required this.onTap,
+    required this.onDiagnostics,
     required this.onDelete,
   });
 
   final ServerProfile server;
   final VoidCallback onTap;
+  final VoidCallback onDiagnostics;
   final VoidCallback onDelete;
 
   @override
@@ -240,9 +252,14 @@ class _ServerCard extends StatelessWidget {
         trailing: PopupMenuButton<String>(
           tooltip: 'Действия',
           onSelected: (value) {
+            if (value == 'diagnostics') onDiagnostics();
             if (value == 'delete') onDelete();
           },
           itemBuilder: (context) => [
+            const PopupMenuItem(
+              value: 'diagnostics',
+              child: Text('Диагностика'),
+            ),
             const PopupMenuItem(value: 'delete', child: Text('Удалить')),
           ],
         ),

@@ -267,6 +267,12 @@ class ServerRepository {
         .write(ServerRecordsCompanion(customName: Value(customName.trim())));
   }
 
+  Future<void> updateFingerprint(String id, String fingerprintHex) {
+    return (_db.update(_db.serverRecords)
+          ..where((table) => table.id.equals(id)))
+        .write(ServerRecordsCompanion(fingerprintHex: Value(fingerprintHex)));
+  }
+
   Future<void> updateServerAddress(
     String id, {
     required String host,
