@@ -208,9 +208,10 @@ void main() {
     expect(alerts.first.resolvedAt, isNull);
     expect(await repository.activeAlertCount('srv_one'), 1);
 
-    // The same alert must not be duplicated on every snapshot.
-    await repository.syncAlerts('srv_one', [
-      critical,
+    // The same alert must not be duplicated on every snapshot, even when the
+    // value inside the message changes.
+    await repository.syncAlerts('srv_one', const [
+      Alert(level: 'critical', metric: 'cpu', message: 'CPU 96%'),
     ], start.add(const Duration(seconds: 2)));
     alerts = await repository.watchAlerts('srv_one').first;
     expect(alerts, hasLength(1));

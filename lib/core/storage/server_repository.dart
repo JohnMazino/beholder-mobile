@@ -324,12 +324,10 @@ class ServerRepository {
 
       for (final row in activeRows) {
         final alert = current[row.metric];
-        final matches =
-            alert != null &&
-            alert.level == row.level &&
-            alert.message == row.message;
-        if (matches) {
-          activeKeys.add('${row.metric}|${row.level}|${row.message}');
+        // The message contains the current value and changes every snapshot.
+        // The alert identity is metric + level, not the exact message.
+        if (alert != null && alert.level == row.level) {
+          activeKeys.add('${row.metric}|${row.level}');
           continue;
         }
         await (_db.update(_db.alertRecords)
@@ -338,7 +336,7 @@ class ServerRepository {
       }
 
       for (final alert in alerts) {
-        final key = '${alert.metric}|${alert.level}|${alert.message}';
+        final key = '${alert.metric}|${alert.level}';
         if (activeKeys.contains(key)) continue;
         await _db
             .into(_db.alertRecords)
