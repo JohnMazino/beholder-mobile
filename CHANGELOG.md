@@ -30,6 +30,8 @@
 - Alert history in SQLite with active/resolved states and a dedicated screen.
 - Docker container actions (start/stop/restart) with confirmation.
 - Systemd service restart and journal logs for failed units.
+- Wake-on-LAN from the offline banner using the cached network MAC.
+- Container and service logs can auto-refresh every 3 seconds.
 - Database schema v4/v5: snapshot cache and alert history.
 
 ## 0.1.0 — M4

@@ -117,7 +117,9 @@ class _InterfaceCard extends StatelessWidget {
               style: theme.textTheme.bodySmall,
             ),
             Text(
-              'MTU ${interface.mtu} · ошибки $errors · потери $drops',
+              'MTU ${interface.mtu}'
+              '${interface.mac.isNotEmpty ? ' · ${interface.mac}' : ''}'
+              ' · ошибки $errors · потери $drops',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: errors + drops > 0
                     ? theme.colorScheme.error

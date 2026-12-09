@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,11 +29,29 @@ class _ContainerDetailScreenState extends ConsumerState<ContainerDetailScreen> {
   String? _logsError;
   bool _logsLoading = false;
   bool _actionLoading = false;
+  bool _autoRefresh = false;
+  Timer? _logsTimer;
 
   @override
   void initState() {
     super.initState();
     _loadLogs();
+  }
+
+  @override
+  void dispose() {
+    _logsTimer?.cancel();
+    super.dispose();
+  }
+
+  void _setAutoRefresh(bool value) {
+    setState(() => _autoRefresh = value);
+    _logsTimer?.cancel();
+    if (value) {
+      _logsTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+        _loadLogs();
+      });
+    }
   }
 
   Future<void> _loadLogs() async {
@@ -204,6 +224,7 @@ class _ContainerDetailScreenState extends ConsumerState<ContainerDetailScreen> {
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
+              runSpacing: 4,
               children: [
                 for (final tail in [100, 500, 1000])
                   ChoiceChip(
@@ -211,6 +232,11 @@ class _ContainerDetailScreenState extends ConsumerState<ContainerDetailScreen> {
                     selected: _tail == tail,
                     onSelected: (_) => _setTail(tail),
                   ),
+                FilterChip(
+                  label: const Text('Автообновление'),
+                  selected: _autoRefresh,
+                  onSelected: _setAutoRefresh,
+                ),
               ],
             ),
             const SizedBox(height: 8),

@@ -67,7 +67,9 @@ and history charts are implemented.
   - alert history stored locally with active/resolved states;
   - Telegram notifications from the agent (works when the app is closed);
   - Docker start/stop/restart from the container screen;
+  - container log auto-refresh;
   - systemd restart and journal logs for failed services;
+  - Wake-on-LAN from the offline server banner;
   - audit log on the agent.
 - Next: release polish, icons/splash, Android signing.
 - Target protocol: pairing payload v2 + snapshot schema v2 from

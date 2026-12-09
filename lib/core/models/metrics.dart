@@ -263,6 +263,7 @@ class NetworkInfo {
     this.iface = '',
     this.up = false,
     this.mtu = 0,
+    this.mac = '',
     this.rxBytesPerSec = 0,
     this.txBytesPerSec = 0,
     this.rxTotalBytes = 0,
@@ -278,6 +279,7 @@ class NetworkInfo {
       iface: asString(json['iface']),
       up: asBool(json['up']),
       mtu: asInt(json['mtu']),
+      mac: asString(json['mac']),
       rxBytesPerSec: asInt(json['rx_bytes_per_sec']),
       txBytesPerSec: asInt(json['tx_bytes_per_sec']),
       rxTotalBytes: asInt(json['rx_total_bytes']),
@@ -292,6 +294,7 @@ class NetworkInfo {
   final String iface;
   final bool up;
   final int mtu;
+  final String mac;
   final int rxBytesPerSec;
   final int txBytesPerSec;
   final int rxTotalBytes;

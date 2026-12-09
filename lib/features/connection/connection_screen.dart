@@ -7,6 +7,7 @@ import '../../core/models/server_profile.dart';
 import '../../core/models/snapshot.dart';
 import '../../core/network/agent_client.dart';
 import '../../core/network/pinned_http_client.dart';
+import '../../core/network/wake_on_lan.dart';
 import '../../shared/format.dart';
 import '../alerts/alerts_screen.dart';
 import '../pairing/pairing_screen.dart';
@@ -536,6 +537,7 @@ class _ConnectedView extends StatelessWidget {
     final memory = snapshot.memory;
     final docker = snapshot.docker;
     final sparkColor = theme.colorScheme.primary;
+    final wakeMac = offline ? _wakeMac(snapshot) : null;
 
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -557,26 +559,45 @@ class _ConnectedView extends StatelessWidget {
                   color: theme.colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.cloud_off_outlined,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        savedAt == null
-                            ? 'Нет связи. Показаны последние данные.'
-                            : 'Нет связи · данные на ${_formatTime(savedAt!)}',
-                        style: TextStyle(
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.cloud_off_outlined,
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
-                      ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            savedAt == null
+                                ? 'Нет связи. Показаны последние данные.'
+                                : 'Нет связи · данные на ${_formatTime(savedAt!)}',
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    TextButton(
-                      onPressed: onRefresh,
-                      child: const Text('Повторить'),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        if (wakeMac != null)
+                          TextButton.icon(
+                            onPressed: () => _sendWake(context, wakeMac, host),
+                            icon: const Icon(
+                              Icons.power_settings_new,
+                              size: 18,
+                            ),
+                            label: const Text('Разбудить'),
+                          ),
+                        TextButton(
+                          onPressed: onRefresh,
+                          child: const Text('Повторить'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -1031,6 +1052,43 @@ class _ManualAddressDialogState extends State<_ManualAddressDialog> {
         FilledButton(onPressed: _submit, child: const Text('Подключиться')),
       ],
     );
+  }
+}
+
+String? _wakeMac(Snapshot snapshot) {
+  const virtualPrefixes = [
+    'docker',
+    'veth',
+    'br-',
+    'virbr',
+    'tun',
+    'tap',
+    'lo',
+  ];
+  for (final item in snapshot.network) {
+    if (item.mac.isEmpty) continue;
+    final name = item.iface.toLowerCase();
+    if (virtualPrefixes.any(name.startsWith)) continue;
+    return item.mac;
+  }
+  return null;
+}
+
+Future<void> _sendWake(BuildContext context, String mac, String host) async {
+  try {
+    await sendWakeOnLan(mac, broadcast: subnetBroadcast(host));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Magic packet отправлен. Серверу нужно время на загрузку.',
+        ),
+      ),
+    );
+  } catch (error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Не удалось разбудить: $error')));
   }
 }
 

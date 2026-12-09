@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,11 +19,29 @@ class _ServiceLogsScreenState extends ConsumerState<ServiceLogsScreen> {
   String? _logs;
   String? _error;
   bool _loading = false;
+  bool _autoRefresh = false;
+  Timer? _timer;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _setAutoRefresh(bool value) {
+    setState(() => _autoRefresh = value);
+    _timer?.cancel();
+    if (value) {
+      _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+        _load();
+      });
+    }
   }
 
   Future<void> _load() async {
@@ -78,6 +98,7 @@ class _ServiceLogsScreenState extends ConsumerState<ServiceLogsScreen> {
         children: [
           Wrap(
             spacing: 8,
+            runSpacing: 4,
             children: [
               for (final lines in [100, 500, 1000])
                 ChoiceChip(
@@ -85,6 +106,11 @@ class _ServiceLogsScreenState extends ConsumerState<ServiceLogsScreen> {
                   selected: _lines == lines,
                   onSelected: (_) => _setLines(lines),
                 ),
+              FilterChip(
+                label: const Text('Автообновление'),
+                selected: _autoRefresh,
+                onSelected: _setAutoRefresh,
+              ),
             ],
           ),
           const SizedBox(height: 12),
