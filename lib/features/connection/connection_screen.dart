@@ -8,6 +8,7 @@ import '../../core/models/snapshot.dart';
 import '../../core/network/agent_client.dart';
 import '../../core/network/pinned_http_client.dart';
 import '../../shared/format.dart';
+import '../alerts/alerts_screen.dart';
 import '../pairing/pairing_screen.dart';
 import '../dashboard/collector_issues_card.dart';
 import '../dashboard/cpu_screen.dart';
@@ -29,6 +30,12 @@ class ConnectionScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(connectionControllerProvider);
+    final snapshot = snapshotOf(state);
+    final activeServer = switch (state) {
+      ConnectionConnected(:final server) => server,
+      ConnectionOffline(:final server) => server,
+      _ => null,
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -43,6 +50,26 @@ class ConnectionScreen extends ConsumerWidget {
               },
               icon: const Icon(Icons.memory),
               tooltip: 'Система',
+            ),
+          if (snapshot != null && activeServer != null)
+            IconButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AlertsScreen(
+                      serverId: activeServer.id,
+                      serverName: activeServer.displayName,
+                    ),
+                  ),
+                );
+              },
+              icon: snapshot.alerts.isEmpty
+                  ? const Icon(Icons.notifications_outlined)
+                  : Badge.count(
+                      count: snapshot.alerts.length,
+                      child: const Icon(Icons.notifications_outlined),
+                    ),
+              tooltip: 'Алерты',
             ),
           if (state is ConnectionConnected ||
               state is ConnectionOffline ||
@@ -625,7 +652,7 @@ class _ConnectedView extends StatelessWidget {
                       const SizedBox(height: 8),
                       Align(
                         alignment: Alignment.centerLeft,
-                        child: Chip(
+                        child: ActionChip(
                           avatar: Icon(
                             Icons.warning_amber_outlined,
                             size: 16,
@@ -636,6 +663,16 @@ class _ConnectedView extends StatelessWidget {
                           labelStyle: TextStyle(
                             color: theme.colorScheme.onErrorContainer,
                           ),
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => AlertsScreen(
+                                  serverId: server.id,
+                                  serverName: server.displayName,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ],

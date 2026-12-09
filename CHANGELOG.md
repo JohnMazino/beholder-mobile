@@ -20,6 +20,17 @@
   cleanup.
 - Pull-to-refresh and skeleton loading.
 - Database schema v3: custom server names, swap samples and app settings.
+- Offline mode: the last full snapshot is cached and shown with an OFFLINE
+  banner; cached data appears on cold start and after reconnect failures.
+- Connection diagnostics screen with mDNS/TCP/TLS/HTTP/auth/WebSocket steps,
+  hints and a copyable report.
+- Certificate rotation: old/new fingerprint comparison and explicit trust
+  confirmation; re-pair shortcut for unauthorized tokens.
+- Token expiry shown in the system screen; 401 offers a re-pair action.
+- Alert history in SQLite with active/resolved states and a dedicated screen.
+- Docker container actions (start/stop/restart) with confirmation.
+- Systemd service restart and journal logs for failed units.
+- Database schema v4/v5: snapshot cache and alert history.
 
 ## 0.1.0 — M4
 

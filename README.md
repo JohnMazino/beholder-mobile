@@ -58,6 +58,17 @@ and history charts are implemented.
   - rename a server and edit its address;
   - clear stored history;
   - app/protocol info.
+- Reliability:
+  - offline cache of the last full snapshot with an OFFLINE banner;
+  - connection diagnostics (address, mDNS, TCP, TLS/pin, HTTP, auth, WebSocket);
+  - certificate rotation flow with explicit fingerprint confirmation;
+  - token expiry shown in the system screen and a re-pair action on 401.
+- Alerts and actions:
+  - alert history stored locally with active/resolved states;
+  - Telegram notifications from the agent (works when the app is closed);
+  - Docker start/stop/restart from the container screen;
+  - systemd restart and journal logs for failed services;
+  - audit log on the agent.
 - Next: release polish, icons/splash, Android signing.
 - Target protocol: pairing payload v2 + snapshot schema v2 from
   [`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).

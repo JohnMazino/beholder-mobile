@@ -26,6 +26,7 @@ class _ContainerDetailScreenState extends ConsumerState<ContainerDetailScreen> {
   String? _logs;
   String? _logsError;
   bool _logsLoading = false;
+  bool _actionLoading = false;
 
   @override
   void initState() {
@@ -162,6 +163,40 @@ class _ContainerDetailScreenState extends ConsumerState<ContainerDetailScreen> {
                         label: 'Uptime',
                         value: formatUptime(container.uptimeSec),
                       ),
+                      if (_actionLoading) ...[
+                        const SizedBox(height: 12),
+                        const LinearProgressIndicator(),
+                      ],
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          if (container.isRunning) ...[
+                            OutlinedButton.icon(
+                              onPressed: _actionLoading
+                                  ? null
+                                  : () => _runAction('stop'),
+                              icon: const Icon(Icons.stop),
+                              label: const Text('Остановить'),
+                            ),
+                            FilledButton.tonalIcon(
+                              onPressed: _actionLoading
+                                  ? null
+                                  : () => _runAction('restart'),
+                              icon: const Icon(Icons.restart_alt),
+                              label: const Text('Перезапустить'),
+                            ),
+                          ] else
+                            FilledButton.icon(
+                              onPressed: _actionLoading
+                                  ? null
+                                  : () => _runAction('start'),
+                              icon: const Icon(Icons.play_arrow),
+                              label: const Text('Запустить'),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -189,6 +224,50 @@ class _ContainerDetailScreenState extends ConsumerState<ContainerDetailScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _runAction(String action) async {
+    final label = switch (action) {
+      'start' => 'Запустить',
+      'stop' => 'Остановить',
+      'restart' => 'Перезапустить',
+      _ => action,
+    };
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('$label контейнер?'),
+        content: Text('${widget.containerName} · $action'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(label),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _actionLoading = true);
+    try {
+      final controller = ref.read(connectionControllerProvider.notifier);
+      await controller.dockerAction(widget.containerId, action);
+      await controller.refresh();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('$label: готово')));
+      _loadLogs();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Не удалось: $error')));
+    } finally {
+      if (mounted) setState(() => _actionLoading = false);
+    }
   }
 
   Widget _buildLogs(BuildContext context) {

@@ -1910,6 +1910,455 @@ class SnapshotCacheRecordsCompanion
   }
 }
 
+class $AlertRecordsTable extends AlertRecords
+    with TableInfo<$AlertRecordsTable, AlertRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AlertRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _serverIdMeta = const VerificationMeta(
+    'serverId',
+  );
+  @override
+  late final GeneratedColumn<String> serverId = GeneratedColumn<String>(
+    'server_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES server_records (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _timestampMeta = const VerificationMeta(
+    'timestamp',
+  );
+  @override
+  late final GeneratedColumn<DateTime> timestamp = GeneratedColumn<DateTime>(
+    'timestamp',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _levelMeta = const VerificationMeta('level');
+  @override
+  late final GeneratedColumn<String> level = GeneratedColumn<String>(
+    'level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _metricMeta = const VerificationMeta('metric');
+  @override
+  late final GeneratedColumn<String> metric = GeneratedColumn<String>(
+    'metric',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _messageMeta = const VerificationMeta(
+    'message',
+  );
+  @override
+  late final GeneratedColumn<String> message = GeneratedColumn<String>(
+    'message',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resolvedAtMeta = const VerificationMeta(
+    'resolvedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> resolvedAt = GeneratedColumn<DateTime>(
+    'resolved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    serverId,
+    timestamp,
+    level,
+    metric,
+    message,
+    resolvedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'alert_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AlertRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('server_id')) {
+      context.handle(
+        _serverIdMeta,
+        serverId.isAcceptableOrUnknown(data['server_id']!, _serverIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverIdMeta);
+    }
+    if (data.containsKey('timestamp')) {
+      context.handle(
+        _timestampMeta,
+        timestamp.isAcceptableOrUnknown(data['timestamp']!, _timestampMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_timestampMeta);
+    }
+    if (data.containsKey('level')) {
+      context.handle(
+        _levelMeta,
+        level.isAcceptableOrUnknown(data['level']!, _levelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_levelMeta);
+    }
+    if (data.containsKey('metric')) {
+      context.handle(
+        _metricMeta,
+        metric.isAcceptableOrUnknown(data['metric']!, _metricMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_metricMeta);
+    }
+    if (data.containsKey('message')) {
+      context.handle(
+        _messageMeta,
+        message.isAcceptableOrUnknown(data['message']!, _messageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_messageMeta);
+    }
+    if (data.containsKey('resolved_at')) {
+      context.handle(
+        _resolvedAtMeta,
+        resolvedAt.isAcceptableOrUnknown(data['resolved_at']!, _resolvedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AlertRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AlertRecord(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      serverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}server_id'],
+      )!,
+      timestamp: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}timestamp'],
+      )!,
+      level: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}level'],
+      )!,
+      metric: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}metric'],
+      )!,
+      message: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}message'],
+      )!,
+      resolvedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}resolved_at'],
+      ),
+    );
+  }
+
+  @override
+  $AlertRecordsTable createAlias(String alias) {
+    return $AlertRecordsTable(attachedDatabase, alias);
+  }
+}
+
+class AlertRecord extends DataClass implements Insertable<AlertRecord> {
+  final int id;
+  final String serverId;
+  final DateTime timestamp;
+  final String level;
+  final String metric;
+  final String message;
+  final DateTime? resolvedAt;
+  const AlertRecord({
+    required this.id,
+    required this.serverId,
+    required this.timestamp,
+    required this.level,
+    required this.metric,
+    required this.message,
+    this.resolvedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['server_id'] = Variable<String>(serverId);
+    map['timestamp'] = Variable<DateTime>(timestamp);
+    map['level'] = Variable<String>(level);
+    map['metric'] = Variable<String>(metric);
+    map['message'] = Variable<String>(message);
+    if (!nullToAbsent || resolvedAt != null) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt);
+    }
+    return map;
+  }
+
+  AlertRecordsCompanion toCompanion(bool nullToAbsent) {
+    return AlertRecordsCompanion(
+      id: Value(id),
+      serverId: Value(serverId),
+      timestamp: Value(timestamp),
+      level: Value(level),
+      metric: Value(metric),
+      message: Value(message),
+      resolvedAt: resolvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAt),
+    );
+  }
+
+  factory AlertRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AlertRecord(
+      id: serializer.fromJson<int>(json['id']),
+      serverId: serializer.fromJson<String>(json['serverId']),
+      timestamp: serializer.fromJson<DateTime>(json['timestamp']),
+      level: serializer.fromJson<String>(json['level']),
+      metric: serializer.fromJson<String>(json['metric']),
+      message: serializer.fromJson<String>(json['message']),
+      resolvedAt: serializer.fromJson<DateTime?>(json['resolvedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'serverId': serializer.toJson<String>(serverId),
+      'timestamp': serializer.toJson<DateTime>(timestamp),
+      'level': serializer.toJson<String>(level),
+      'metric': serializer.toJson<String>(metric),
+      'message': serializer.toJson<String>(message),
+      'resolvedAt': serializer.toJson<DateTime?>(resolvedAt),
+    };
+  }
+
+  AlertRecord copyWith({
+    int? id,
+    String? serverId,
+    DateTime? timestamp,
+    String? level,
+    String? metric,
+    String? message,
+    Value<DateTime?> resolvedAt = const Value.absent(),
+  }) => AlertRecord(
+    id: id ?? this.id,
+    serverId: serverId ?? this.serverId,
+    timestamp: timestamp ?? this.timestamp,
+    level: level ?? this.level,
+    metric: metric ?? this.metric,
+    message: message ?? this.message,
+    resolvedAt: resolvedAt.present ? resolvedAt.value : this.resolvedAt,
+  );
+  AlertRecord copyWithCompanion(AlertRecordsCompanion data) {
+    return AlertRecord(
+      id: data.id.present ? data.id.value : this.id,
+      serverId: data.serverId.present ? data.serverId.value : this.serverId,
+      timestamp: data.timestamp.present ? data.timestamp.value : this.timestamp,
+      level: data.level.present ? data.level.value : this.level,
+      metric: data.metric.present ? data.metric.value : this.metric,
+      message: data.message.present ? data.message.value : this.message,
+      resolvedAt: data.resolvedAt.present
+          ? data.resolvedAt.value
+          : this.resolvedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertRecord(')
+          ..write('id: $id, ')
+          ..write('serverId: $serverId, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('level: $level, ')
+          ..write('metric: $metric, ')
+          ..write('message: $message, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, serverId, timestamp, level, metric, message, resolvedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AlertRecord &&
+          other.id == this.id &&
+          other.serverId == this.serverId &&
+          other.timestamp == this.timestamp &&
+          other.level == this.level &&
+          other.metric == this.metric &&
+          other.message == this.message &&
+          other.resolvedAt == this.resolvedAt);
+}
+
+class AlertRecordsCompanion extends UpdateCompanion<AlertRecord> {
+  final Value<int> id;
+  final Value<String> serverId;
+  final Value<DateTime> timestamp;
+  final Value<String> level;
+  final Value<String> metric;
+  final Value<String> message;
+  final Value<DateTime?> resolvedAt;
+  const AlertRecordsCompanion({
+    this.id = const Value.absent(),
+    this.serverId = const Value.absent(),
+    this.timestamp = const Value.absent(),
+    this.level = const Value.absent(),
+    this.metric = const Value.absent(),
+    this.message = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+  });
+  AlertRecordsCompanion.insert({
+    this.id = const Value.absent(),
+    required String serverId,
+    required DateTime timestamp,
+    required String level,
+    required String metric,
+    required String message,
+    this.resolvedAt = const Value.absent(),
+  }) : serverId = Value(serverId),
+       timestamp = Value(timestamp),
+       level = Value(level),
+       metric = Value(metric),
+       message = Value(message);
+  static Insertable<AlertRecord> custom({
+    Expression<int>? id,
+    Expression<String>? serverId,
+    Expression<DateTime>? timestamp,
+    Expression<String>? level,
+    Expression<String>? metric,
+    Expression<String>? message,
+    Expression<DateTime>? resolvedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (serverId != null) 'server_id': serverId,
+      if (timestamp != null) 'timestamp': timestamp,
+      if (level != null) 'level': level,
+      if (metric != null) 'metric': metric,
+      if (message != null) 'message': message,
+      if (resolvedAt != null) 'resolved_at': resolvedAt,
+    });
+  }
+
+  AlertRecordsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? serverId,
+    Value<DateTime>? timestamp,
+    Value<String>? level,
+    Value<String>? metric,
+    Value<String>? message,
+    Value<DateTime?>? resolvedAt,
+  }) {
+    return AlertRecordsCompanion(
+      id: id ?? this.id,
+      serverId: serverId ?? this.serverId,
+      timestamp: timestamp ?? this.timestamp,
+      level: level ?? this.level,
+      metric: metric ?? this.metric,
+      message: message ?? this.message,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (serverId.present) {
+      map['server_id'] = Variable<String>(serverId.value);
+    }
+    if (timestamp.present) {
+      map['timestamp'] = Variable<DateTime>(timestamp.value);
+    }
+    if (level.present) {
+      map['level'] = Variable<String>(level.value);
+    }
+    if (metric.present) {
+      map['metric'] = Variable<String>(metric.value);
+    }
+    if (message.present) {
+      map['message'] = Variable<String>(message.value);
+    }
+    if (resolvedAt.present) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AlertRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('serverId: $serverId, ')
+          ..write('timestamp: $timestamp, ')
+          ..write('level: $level, ')
+          ..write('metric: $metric, ')
+          ..write('message: $message, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1920,6 +2369,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $SnapshotCacheRecordsTable snapshotCacheRecords =
       $SnapshotCacheRecordsTable(this);
+  late final $AlertRecordsTable alertRecords = $AlertRecordsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1929,6 +2379,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     sampleRecords,
     settingsRecords,
     snapshotCacheRecords,
+    alertRecords,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -1945,6 +2396,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('snapshot_cache_records', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'server_records',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('alert_records', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2028,6 +2486,24 @@ final class $$ServerRecordsTableReferences
     final cache = $_typedResult.readTableOrNull(
       _snapshotCacheRecordsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$AlertRecordsTable, List<AlertRecord>>
+  _alertRecordsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.alertRecords,
+    aliasName: 'server_records__id__alert_records__server_id',
+  );
+
+  $$AlertRecordsTableProcessedTableManager get alertRecordsRefs {
+    final manager = $$AlertRecordsTableTableManager(
+      $_db,
+      $_db.alertRecords,
+    ).filter((f) => f.serverId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_alertRecordsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2144,6 +2620,31 @@ class $$ServerRecordsTableFilterComposer
           }) => $$SnapshotCacheRecordsTableFilterComposer(
             $db: $db,
             $table: $db.snapshotCacheRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> alertRecordsRefs(
+    Expression<bool> Function($$AlertRecordsTableFilterComposer f) f,
+  ) {
+    final $$AlertRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertRecords,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.alertRecords,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2327,6 +2828,31 @@ class $$ServerRecordsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> alertRecordsRefs<T extends Object>(
+    Expression<T> Function($$AlertRecordsTableAnnotationComposer a) f,
+  ) {
+    final $$AlertRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.alertRecords,
+      getReferencedColumn: (t) => t.serverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$AlertRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.alertRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ServerRecordsTableTableManager
@@ -2345,6 +2871,7 @@ class $$ServerRecordsTableTableManager
           PrefetchHooks Function({
             bool sampleRecordsRefs,
             bool snapshotCacheRecordsRefs,
+            bool alertRecordsRefs,
           })
         > {
   $$ServerRecordsTableTableManager(_$AppDatabase db, $ServerRecordsTable table)
@@ -2427,12 +2954,17 @@ class $$ServerRecordsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({sampleRecordsRefs = false, snapshotCacheRecordsRefs = false}) {
+              ({
+                sampleRecordsRefs = false,
+                snapshotCacheRecordsRefs = false,
+                alertRecordsRefs = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (sampleRecordsRefs) db.sampleRecords,
                     if (snapshotCacheRecordsRefs) db.snapshotCacheRecords,
+                    if (alertRecordsRefs) db.alertRecords,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -2477,6 +3009,26 @@ class $$ServerRecordsTableTableManager
                           referencedColumn: 'server_id',
                           typedResults: items,
                         ),
+                      if (alertRecordsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ServerRecord,
+                          $ServerRecordsTable,
+                          AlertRecord,
+                          $AlertRecordsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ServerRecordsTableReferences
+                              ._alertRecordsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ServerRecordsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).alertRecordsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'server_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -2500,6 +3052,7 @@ typedef $$ServerRecordsTableProcessedTableManager =
       PrefetchHooks Function({
         bool sampleRecordsRefs,
         bool snapshotCacheRecordsRefs,
+        bool alertRecordsRefs,
       })
     >;
 typedef $$SampleRecordsTableCreateCompanionBuilder =
@@ -3413,6 +3966,356 @@ typedef $$SnapshotCacheRecordsTableProcessedTableManager =
       SnapshotCacheRecord,
       PrefetchHooks Function({bool serverId})
     >;
+typedef $$AlertRecordsTableCreateCompanionBuilder =
+    AlertRecordsCompanion Function({
+      Value<int> id,
+      required String serverId,
+      required DateTime timestamp,
+      required String level,
+      required String metric,
+      required String message,
+      Value<DateTime?> resolvedAt,
+    });
+typedef $$AlertRecordsTableUpdateCompanionBuilder =
+    AlertRecordsCompanion Function({
+      Value<int> id,
+      Value<String> serverId,
+      Value<DateTime> timestamp,
+      Value<String> level,
+      Value<String> metric,
+      Value<String> message,
+      Value<DateTime?> resolvedAt,
+    });
+
+final class $$AlertRecordsTableReferences
+    extends BaseReferences<_$AppDatabase, $AlertRecordsTable, AlertRecord> {
+  $$AlertRecordsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ServerRecordsTable _serverIdTable(_$AppDatabase db) => db
+      .serverRecords
+      .createAlias('alert_records__server_id__server_records__id');
+
+  $$ServerRecordsTableProcessedTableManager get serverId {
+    final $_column = $_itemColumn<String>('server_id')!;
+
+    final manager = $$ServerRecordsTableTableManager(
+      $_db,
+      $_db.serverRecords,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_serverIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$AlertRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $AlertRecordsTable> {
+  $$AlertRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ServerRecordsTableFilterComposer get serverId {
+    final $$ServerRecordsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableFilterComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AlertRecordsTable> {
+  $$AlertRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get timestamp => $composableBuilder(
+    column: $table.timestamp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get level => $composableBuilder(
+    column: $table.level,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get metric => $composableBuilder(
+    column: $table.metric,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get message => $composableBuilder(
+    column: $table.message,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ServerRecordsTableOrderingComposer get serverId {
+    final $$ServerRecordsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableOrderingComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AlertRecordsTable> {
+  $$AlertRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get timestamp =>
+      $composableBuilder(column: $table.timestamp, builder: (column) => column);
+
+  GeneratedColumn<String> get level =>
+      $composableBuilder(column: $table.level, builder: (column) => column);
+
+  GeneratedColumn<String> get metric =>
+      $composableBuilder(column: $table.metric, builder: (column) => column);
+
+  GeneratedColumn<String> get message =>
+      $composableBuilder(column: $table.message, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => column,
+  );
+
+  $$ServerRecordsTableAnnotationComposer get serverId {
+    final $$ServerRecordsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.serverId,
+      referencedTable: $db.serverRecords,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ServerRecordsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.serverRecords,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$AlertRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AlertRecordsTable,
+          AlertRecord,
+          $$AlertRecordsTableFilterComposer,
+          $$AlertRecordsTableOrderingComposer,
+          $$AlertRecordsTableAnnotationComposer,
+          $$AlertRecordsTableCreateCompanionBuilder,
+          $$AlertRecordsTableUpdateCompanionBuilder,
+          (AlertRecord, $$AlertRecordsTableReferences),
+          AlertRecord,
+          PrefetchHooks Function({bool serverId})
+        > {
+  $$AlertRecordsTableTableManager(_$AppDatabase db, $AlertRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AlertRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$AlertRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$AlertRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> serverId = const Value.absent(),
+                Value<DateTime> timestamp = const Value.absent(),
+                Value<String> level = const Value.absent(),
+                Value<String> metric = const Value.absent(),
+                Value<String> message = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+              }) => AlertRecordsCompanion(
+                id: id,
+                serverId: serverId,
+                timestamp: timestamp,
+                level: level,
+                metric: metric,
+                message: message,
+                resolvedAt: resolvedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String serverId,
+                required DateTime timestamp,
+                required String level,
+                required String metric,
+                required String message,
+                Value<DateTime?> resolvedAt = const Value.absent(),
+              }) => AlertRecordsCompanion.insert(
+                id: id,
+                serverId: serverId,
+                timestamp: timestamp,
+                level: level,
+                metric: metric,
+                message: message,
+                resolvedAt: resolvedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$AlertRecordsTable, AlertRecord>(table),
+                  $$AlertRecordsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({serverId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (serverId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.serverId,
+                        referencedTable: $$AlertRecordsTableReferences
+                            ._serverIdTable(db),
+                        referencedColumn: $$AlertRecordsTableReferences
+                            ._serverIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$AlertRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AlertRecordsTable,
+      AlertRecord,
+      $$AlertRecordsTableFilterComposer,
+      $$AlertRecordsTableOrderingComposer,
+      $$AlertRecordsTableAnnotationComposer,
+      $$AlertRecordsTableCreateCompanionBuilder,
+      $$AlertRecordsTableUpdateCompanionBuilder,
+      (AlertRecord, $$AlertRecordsTableReferences),
+      AlertRecord,
+      PrefetchHooks Function({bool serverId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -3425,4 +4328,6 @@ class $AppDatabaseManager {
       $$SettingsRecordsTableTableManager(_db, _db.settingsRecords);
   $$SnapshotCacheRecordsTableTableManager get snapshotCacheRecords =>
       $$SnapshotCacheRecordsTableTableManager(_db, _db.snapshotCacheRecords);
+  $$AlertRecordsTableTableManager get alertRecords =>
+      $$AlertRecordsTableTableManager(_db, _db.alertRecords);
 }

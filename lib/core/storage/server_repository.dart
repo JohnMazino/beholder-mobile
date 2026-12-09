@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../models/history_point.dart';
+import '../models/metrics.dart';
 import '../models/server_profile.dart';
 import '../models/snapshot.dart';
 import 'app_database.dart';
@@ -115,6 +116,9 @@ class ServerRepository {
       )..where((table) => table.serverId.equals(id))).go();
       await (_db.delete(
         _db.snapshotCacheRecords,
+      )..where((table) => table.serverId.equals(id))).go();
+      await (_db.delete(
+        _db.alertRecords,
       )..where((table) => table.serverId.equals(id))).go();
       await (_db.delete(
         _db.serverRecords,
@@ -289,5 +293,89 @@ class ServerRepository {
     return (_db.delete(
       _db.sampleRecords,
     )..where((table) => table.serverId.equals(serverId))).go();
+  }
+
+  Future<void> clearAlerts(String serverId) {
+    return (_db.delete(
+      _db.alertRecords,
+    )..where((table) => table.serverId.equals(serverId))).go();
+  }
+
+  /// Records new alert transitions and resolves alerts that disappeared or
+  /// changed level/message. Returns immediately when nothing changed.
+  Future<void> syncAlerts(
+    String serverId,
+    List<Alert> alerts,
+    DateTime timestamp,
+  ) async {
+    if (serverId.isEmpty) return;
+    await _db.transaction(() async {
+      final activeRows =
+          await (_db.select(_db.alertRecords)..where(
+                (table) =>
+                    table.serverId.equals(serverId) & table.resolvedAt.isNull(),
+              ))
+              .get();
+
+      final current = <String, Alert>{
+        for (final alert in alerts) alert.metric: alert,
+      };
+      final activeKeys = <String>{};
+
+      for (final row in activeRows) {
+        final alert = current[row.metric];
+        final matches =
+            alert != null &&
+            alert.level == row.level &&
+            alert.message == row.message;
+        if (matches) {
+          activeKeys.add('${row.metric}|${row.level}|${row.message}');
+          continue;
+        }
+        await (_db.update(_db.alertRecords)
+              ..where((table) => table.id.equals(row.id)))
+            .write(AlertRecordsCompanion(resolvedAt: Value(timestamp.toUtc())));
+      }
+
+      for (final alert in alerts) {
+        final key = '${alert.metric}|${alert.level}|${alert.message}';
+        if (activeKeys.contains(key)) continue;
+        await _db
+            .into(_db.alertRecords)
+            .insert(
+              AlertRecordsCompanion.insert(
+                serverId: serverId,
+                timestamp: timestamp.toUtc(),
+                level: alert.level,
+                metric: alert.metric,
+                message: alert.message,
+              ),
+            );
+      }
+    });
+  }
+
+  Stream<List<AlertRecord>> watchAlerts(
+    String serverId, {
+    bool activeOnly = false,
+  }) {
+    final query = _db.select(_db.alertRecords)
+      ..where((table) => table.serverId.equals(serverId))
+      ..orderBy([(table) => OrderingTerm.desc(table.timestamp)]);
+    if (activeOnly) {
+      query.where((table) => table.resolvedAt.isNull());
+    }
+    return query.watch();
+  }
+
+  Future<int> activeAlertCount(String serverId) async {
+    final query = _db.selectOnly(_db.alertRecords)
+      ..addColumns([_db.alertRecords.id.count()])
+      ..where(
+        _db.alertRecords.serverId.equals(serverId) &
+            _db.alertRecords.resolvedAt.isNull(),
+      );
+    final row = await query.getSingle();
+    return row.read(_db.alertRecords.id.count()) ?? 0;
   }
 }

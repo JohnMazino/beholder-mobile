@@ -184,6 +184,53 @@ void main() {
     expect(await repository.cachedSnapshot('srv_one'), isNull);
   });
 
+  test('records and resolves alert history', () async {
+    await repository.saveServer(
+      id: 'srv_one',
+      name: 'one',
+      host: '192.0.2.10',
+      port: 8787,
+      fingerprintHex: '00112233445566778899aabbccddeeff',
+      serverVersion: '0.3.0',
+      token: 'token-one',
+    );
+
+    final start = DateTime.utc(2026, 12, 8, 10);
+    const critical = Alert(
+      level: 'critical',
+      metric: 'cpu',
+      message: 'CPU 95%',
+    );
+
+    await repository.syncAlerts('srv_one', [critical], start);
+    var alerts = await repository.watchAlerts('srv_one').first;
+    expect(alerts, hasLength(1));
+    expect(alerts.first.resolvedAt, isNull);
+    expect(await repository.activeAlertCount('srv_one'), 1);
+
+    // The same alert must not be duplicated on every snapshot.
+    await repository.syncAlerts('srv_one', [
+      critical,
+    ], start.add(const Duration(seconds: 2)));
+    alerts = await repository.watchAlerts('srv_one').first;
+    expect(alerts, hasLength(1));
+
+    await repository.syncAlerts(
+      'srv_one',
+      const [],
+      start.add(const Duration(seconds: 10)),
+    );
+    alerts = await repository.watchAlerts('srv_one').first;
+    expect(alerts, hasLength(1));
+    expect(alerts.first.resolvedAt, isNotNull);
+    expect(await repository.activeAlertCount('srv_one'), 0);
+
+    await repository.syncAlerts('srv_one', const [
+      Alert(level: 'warn', metric: 'memory', message: 'MEM 80%'),
+    ], start.add(const Duration(seconds: 20)));
+    expect(await repository.activeAlertCount('srv_one'), 1);
+  });
+
   test('renames a server and edits its address', () async {
     await repository.saveServer(
       id: 'srv_one',

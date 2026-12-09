@@ -55,8 +55,25 @@ class SnapshotCacheRecords extends Table {
   Set<Column> get primaryKey => {serverId};
 }
 
+class AlertRecords extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get serverId =>
+      text().references(ServerRecords, #id, onDelete: KeyAction.cascade)();
+  DateTimeColumn get timestamp => dateTime()();
+  TextColumn get level => text()();
+  TextColumn get metric => text()();
+  TextColumn get message => text()();
+  DateTimeColumn get resolvedAt => dateTime().nullable()();
+}
+
 @DriftDatabase(
-  tables: [ServerRecords, SampleRecords, SettingsRecords, SnapshotCacheRecords],
+  tables: [
+    ServerRecords,
+    SampleRecords,
+    SettingsRecords,
+    SnapshotCacheRecords,
+    AlertRecords,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'beholder'));
@@ -64,7 +81,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -83,6 +100,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4) {
         await migrator.createTable(snapshotCacheRecords);
+      }
+      if (from < 5) {
+        await migrator.createTable(alertRecords);
       }
     },
   );

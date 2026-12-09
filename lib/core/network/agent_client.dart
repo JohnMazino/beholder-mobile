@@ -85,6 +85,50 @@ class AgentClient {
     return body['logs'] is String ? body['logs'] as String : '';
   }
 
+  Future<void> dockerAction(String containerId, String action) async {
+    final response = await _pinned.guard(
+      () => _client
+          .post(
+            _uri('/api/v1/docker/${Uri.encodeComponent(containerId)}/$action'),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 30)),
+    );
+    _ensureOk(response);
+  }
+
+  Future<void> serviceAction(String name, String action) async {
+    final response = await _pinned.guard(
+      () => _client
+          .post(
+            _uri('/api/v1/services/${Uri.encodeComponent(name)}/$action'),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 30)),
+    );
+    _ensureOk(response);
+  }
+
+  Future<String> serviceLogs(String name, {int lines = 200}) async {
+    final body = await _getJson(
+      '/api/v1/services/${Uri.encodeComponent(name)}/logs',
+      query: {'lines': '$lines'},
+    );
+    return body['logs'] is String ? body['logs'] as String : '';
+  }
+
+  void _ensureOk(http.Response response) {
+    if (response.statusCode == HttpStatus.unauthorized) {
+      throw const AgentUnauthorizedException();
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw AgentHttpException(
+        response.statusCode,
+        'Сервер вернул HTTP ${response.statusCode}',
+      );
+    }
+  }
+
   /// Live snapshots from `/api/v1/stream`.
   ///
   /// The server sends a `hello` message first, then snapshots. Ping/pong is

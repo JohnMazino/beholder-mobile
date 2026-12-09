@@ -39,6 +39,13 @@ final serverListProvider = StreamProvider<List<ServerProfile>>((ref) {
   return ref.watch(serverRepositoryProvider).watchServers();
 });
 
+final alertsProvider = StreamProvider.family<List<AlertRecord>, String>((
+  ref,
+  serverId,
+) {
+  return ref.watch(serverRepositoryProvider).watchAlerts(serverId);
+});
+
 final connectionControllerProvider =
     NotifierProvider<ConnectionController, ConnectionState>(
       ConnectionController.new,

@@ -7,6 +7,7 @@ import '../../core/models/agent_info.dart';
 import '../../core/models/metrics.dart';
 import '../../core/models/snapshot.dart';
 import '../../shared/format.dart';
+import '../services/service_logs_screen.dart';
 import 'cpu_cores.dart';
 
 class SystemScreen extends ConsumerWidget {
@@ -419,13 +420,13 @@ class _RaidCard extends StatelessWidget {
   }
 }
 
-class _ServicesCard extends StatelessWidget {
+class _ServicesCard extends ConsumerWidget {
   const _ServicesCard({required this.services});
 
   final List<ServiceInfo> services;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final failed = services
         .where((service) => service.active != 'active')
@@ -447,7 +448,7 @@ class _ServicesCard extends StatelessWidget {
             const SizedBox(height: 4),
             for (final service in failed.take(15))
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
+                padding: const EdgeInsets.symmetric(vertical: 1),
                 child: Row(
                   children: [
                     Icon(
@@ -468,6 +469,30 @@ class _ServicesCard extends StatelessWidget {
                       ),
                     ),
                     Text(service.active, style: theme.textTheme.bodySmall),
+                    PopupMenuButton<String>(
+                      tooltip: 'Действия',
+                      icon: const Icon(Icons.more_vert, size: 18),
+                      padding: EdgeInsets.zero,
+                      onSelected: (value) {
+                        if (value == 'restart') {
+                          _restart(context, ref, service);
+                        } else if (value == 'logs') {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  ServiceLogsScreen(serviceName: service.name),
+                            ),
+                          );
+                        }
+                      },
+                      itemBuilder: (context) => const [
+                        PopupMenuItem(
+                          value: 'restart',
+                          child: Text('Перезапустить'),
+                        ),
+                        PopupMenuItem(value: 'logs', child: Text('Логи')),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -475,5 +500,44 @@ class _ServicesCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _restart(
+    BuildContext context,
+    WidgetRef ref,
+    ServiceInfo service,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Перезапустить ${service.name}?'),
+        content: const Text('Сервис будет остановлен и запущен заново.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Отмена'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Перезапустить'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    try {
+      final controller = ref.read(connectionControllerProvider.notifier);
+      await controller.serviceAction(service.name, 'restart');
+      await controller.refresh();
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Команда отправлена: ${service.name}')),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Не удалось: $error')));
+    }
   }
 }

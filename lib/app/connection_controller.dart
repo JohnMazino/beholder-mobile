@@ -412,6 +412,7 @@ class ConnectionController extends Notifier<ConnectionState> {
       await repository.selectServer(id);
       await repository.saveSample(snapshot);
       await repository.saveSnapshotCache(id, snapshot);
+      await repository.syncAlerts(id, snapshot.alerts, snapshot.timestamp);
 
       final profile = await repository.selectedServer();
       if (profile == null) {
@@ -477,6 +478,21 @@ class ConnectionController extends Notifier<ConnectionState> {
       unawaited(_persistSample(snapshot));
     }
     unawaited(_cacheSnapshotThrottled(snapshot));
+    unawaited(_persistAlerts(snapshot));
+  }
+
+  Future<void> _persistAlerts(Snapshot snapshot) async {
+    final serverId = snapshot.server.id.isNotEmpty
+        ? snapshot.server.id
+        : _lastServer?.id;
+    if (serverId == null || serverId.isEmpty) return;
+    try {
+      await ref
+          .read(serverRepositoryProvider)
+          .syncAlerts(serverId, snapshot.alerts, snapshot.timestamp);
+    } catch (_) {
+      // Alert history is best-effort.
+    }
   }
 
   Future<void> _cacheSnapshotThrottled(Snapshot snapshot) async {
@@ -622,6 +638,30 @@ class ConnectionController extends Notifier<ConnectionState> {
       throw const AgentException('Нет активного подключения');
     }
     return client.dockerLogs(containerId, tail: tail);
+  }
+
+  Future<void> dockerAction(String containerId, String action) {
+    final client = _client;
+    if (client == null) {
+      throw const AgentException('Нет активного подключения');
+    }
+    return client.dockerAction(containerId, action);
+  }
+
+  Future<void> serviceAction(String name, String action) {
+    final client = _client;
+    if (client == null) {
+      throw const AgentException('Нет активного подключения');
+    }
+    return client.serviceAction(name, action);
+  }
+
+  Future<String> serviceLogs(String name, {int lines = 200}) {
+    final client = _client;
+    if (client == null) {
+      throw const AgentException('Нет активного подключения');
+    }
+    return client.serviceLogs(name, lines: lines);
   }
 
   Future<void> refresh() async {
