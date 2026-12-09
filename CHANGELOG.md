@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-09
 
 - Android Wi-Fi multicast lock for mDNS discovery.
 - Manual server address entry when the QR host is unreachable (VPN/CGNAT).

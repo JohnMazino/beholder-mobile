@@ -4,76 +4,72 @@ Flutter client for the **Beholder** Linux monitoring agent
 ([beholder-core](https://github.com/JohnMazino/beholder-core)).
 
 The app connects to an agent over HTTPS/WebSocket, shows live server metrics and
-stores its own history locally. Pairing, multi-server management, live dashboard
-and history charts are implemented.
+stores its own history locally. Supports Android, iOS and Linux desktop.
 
-## Status (M4)
+## Features
 
-- Flutter project created (`android`, `ios`, `linux`).
-- Pairing screen:
+- Flutter app for Android, iOS and Linux.
+- Pairing:
   - camera QR scanning on Android/iOS (`mobile_scanner`);
   - manual payload/link paste with clipboard button;
   - `bh1:` payload v1/v2 decoder with mDNS host derivation;
   - server confirmation sheet.
-- Connection core:
+- Connection:
   - TLS certificate pinning (`sha256(cert.der)[0..16]`);
-  - REST client for `/api/v1/info`, `/api/v1/metrics` and Docker logs;
+  - REST client for `/api/v1/info`, `/api/v1/metrics`, Docker and systemd;
   - mDNS discovery (`_beholder._tcp`);
   - server/token storage with Drift + secure storage.
 - Multi-server:
   - saved server list with selection, deletion and reconnect;
-  - mDNS/public-host/saved-host resolution.
+  - mDNS/public-host/saved-host resolution;
+  - server rename and address editing.
 - Live dashboard:
   - WebSocket `/api/v1/stream` with reconnect/backoff;
   - pause/resume on app lifecycle;
-  - CPU/RAM/disk/network/GPU/Docker cards, progress bars and alerts.
-- History (M3):
+  - CPU/RAM/disk/network/GPU/Docker cards, progress bars and alerts;
+  - top processes by CPU or RAM and a full searchable process list;
+  - CPU/RAM/network sparklines, pull-to-refresh and skeleton loading.
+- History:
   - samples persisted every 10 seconds, kept for 30 days;
   - on-read SQLite aggregation into chart buckets;
-  - 1h / 6h / 24h / 7d / 30d ranges;
-  - custom CPU/RAM/disk line chart without extra chart dependencies.
-- Docker and GPU (M4):
-  - dashboard summary and full container list;
-  - container detail with health, restarts, PIDs, network/block I/O;
-  - on-demand logs with 100/500/1000 line tail;
-  - GPU section with per-GPU busy/temp/VRAM;
-  - collector issues card and alert count.
-- Dashboard depth (M5):
-  - top processes by CPU or RAM;
-  - full process list with search, sorting and command-line details;
-  - CPU/RAM/network sparklines;
-  - pull-to-refresh and skeleton loading;
-  - dedicated CPU screen (per-core load, temperature, load average);
-  - dedicated GPU screen (busy, temperature, VRAM, sparkline);
-  - dedicated storage screen (disks, inodes, I/O, SMART);
-  - dedicated network screen (interfaces, rates, errors/drops);
-  - system screen (host info, RAM/swap, fans, power, RAID/ZFS,
-    systemd services).
-- History:
   - metric selector: CPU, RAM, swap, disk, network, GPU;
   - 15m / 1h / 6h / 12h / 24h / 7d / 30d ranges;
   - network chart with separate rx/tx series.
-- Settings:
-  - light/dark/system theme;
-  - rename a server and edit its address;
-  - clear stored history;
-  - app/protocol info.
+- Detail screens:
+  - CPU: per-core load, temperature, load average, sparkline;
+  - GPU: busy, temperature, VRAM, sparkline;
+  - disks: usage, inodes, disk I/O, SMART;
+  - network: interfaces, rates, errors, drops;
+  - system: host info, RAM/swap, fans, power, RAID/ZFS, systemd.
+- Docker and GPU:
+  - container summary and full list;
+  - detail with health, restarts, PIDs, network/block I/O;
+  - on-demand logs with 100/500/1000 lines and auto-refresh;
+  - start/stop/restart with confirmation.
 - Reliability:
   - offline cache of the last full snapshot with an OFFLINE banner;
-  - connection diagnostics (address, mDNS, TCP, TLS/pin, HTTP, auth, WebSocket);
+  - connection diagnostics (mDNS, TCP, TLS/pin, HTTP, auth, WebSocket);
   - certificate rotation flow with explicit fingerprint confirmation;
   - token expiry shown in the system screen and a re-pair action on 401.
 - Alerts and actions:
   - alert history stored locally with active/resolved states;
   - Telegram notifications from the agent (works when the app is closed);
-  - Docker start/stop/restart from the container screen;
-  - container log auto-refresh;
   - systemd restart and journal logs for failed services;
   - Wake-on-LAN from the offline server banner;
   - audit log on the agent.
-- Next: release polish, icons/splash, Android signing.
-- Target protocol: pairing payload v2 + snapshot schema v2 from
-  [`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).
+- Settings:
+  - light/dark/system theme;
+  - clear stored history and alert history;
+  - app/protocol info.
+
+Target protocol: pairing payload v2 + snapshot schema v2 from
+[`PROTOCOL.md`](https://github.com/JohnMazino/beholder-core/blob/main/PROTOCOL.md).
+
+## Roadmap
+
+- Release polish: icon, splash screen, release signing, AAB.
+- iOS build (requires macOS + Xcode).
+- Optional local notifications.
 
 ## Requirements
 

@@ -45,6 +45,7 @@ packages:
     dependency: transitive
     description:
       name: build
+      sha256: "50df3d1558953a0d936401c1687cc41dbc039f9132f538c7bcb2aac2a580ae7f"
       url: "https://pub.dev"
     source: hosted
     version: "5.0.0"
@@ -52,6 +53,7 @@ packages:
     dependency: transitive
     description:
       name: build_config
+      sha256: "4703a785fbc3c266c5c7518589d0863f6a05078ee33f7ca5aa4b87a56f1cedd2"
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
@@ -59,6 +61,7 @@ packages:
     dependency: transitive
     description:
       name: build_daemon
+      sha256: "39ab65f7c60c19af64b9ef96e6a5d3ab48355f7dddfd98a9079d55a8cb6628fc"
       url: "https://pub.dev"
     source: hosted
     version: "4.1.7"
@@ -66,6 +69,7 @@ packages:
     dependency: "direct dev"
     description:
       name: build_runner
+      sha256: "96b9da39a3a8d4365aa1ca6f7655437d80f514ba13d4c21d8408cc8aacb94681"
       url: "https://pub.dev"
     source: hosted
     version: "2.17.1"
@@ -97,6 +101,7 @@ packages:
     dependency: transitive
     description:
       name: charcode
+      sha256: fb0f1107cac15a5ea6ef0a6ef71a807b9e4267c713bb93e00e92d737cc8dbd8a
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
@@ -184,6 +189,7 @@ packages:
     dependency: "direct main"
     description:
       name: drift
+      sha256: "3eafa443c385724806a8648129583b4b140b7472f3feb6d1f321bdcf0fc853d4"
       url: "https://pub.dev"
     source: hosted
     version: "2.35.4"
@@ -191,6 +197,7 @@ packages:
     dependency: "direct dev"
     description:
       name: drift_dev
+      sha256: "9a0fc61d9c32f4edf7d7b239a41ef00de4dc85634aaf9bbf6fbd80b924415671"
       url: "https://pub.dev"
     source: hosted
     version: "2.35.3"
@@ -198,6 +205,7 @@ packages:
     dependency: "direct main"
     description:
       name: drift_flutter
+      sha256: "91acf4bee7c3c84467cba46455aa70e5292a3b889f4582645d74f2e5a8c106f2"
       url: "https://pub.dev"
     source: hosted
     version: "0.3.1"
@@ -221,6 +229,7 @@ packages:
     dependency: transitive
     description:
       name: ffi_leak_tracker
+      sha256: "4093d4ef9ca06ffe2786e73bfb25e22aa92112b9bb4ec941f11e3e6b61489a97"
       url: "https://pub.dev"
     source: hosted
     version: "0.1.2"
@@ -267,6 +276,7 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_riverpod
+      sha256: "2ae1a93a868ae5f2d5358f521a4bfae0da7a3bfe77a60515ab5c28953b50557f"
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
@@ -274,6 +284,7 @@ packages:
     dependency: "direct main"
     description:
       name: flutter_secure_storage
+      sha256: d4e1fb6b2cb524868929e78dc0282fa000554b22060fb53789dc481c9fc95bb8
       url: "https://pub.dev"
     source: hosted
     version: "11.2.0"
@@ -281,6 +292,7 @@ packages:
     dependency: transitive
     description:
       name: flutter_secure_storage_darwin
+      sha256: a031ceac9b070e62ef183cd7f7d1a8798ebde402d5049f0fe6eb3a51bd797a21
       url: "https://pub.dev"
     source: hosted
     version: "0.4.3"
@@ -288,6 +300,7 @@ packages:
     dependency: transitive
     description:
       name: flutter_secure_storage_linux
+      sha256: caa75bd78f017422912e3a904933113b2428eb79f981ac37acd2dd2a700458ea
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
@@ -295,6 +308,7 @@ packages:
     dependency: transitive
     description:
       name: flutter_secure_storage_platform_interface
+      sha256: "64951127f001f546891c86f414972bf49ef2c4c8a4c92c65f5790cc0c9100045"
       url: "https://pub.dev"
     source: hosted
     version: "2.1.1"
@@ -302,6 +316,7 @@ packages:
     dependency: transitive
     description:
       name: flutter_secure_storage_web
+      sha256: "073a62b3aeb866ab4ce795f960413948e51e5a42a9b0c8333b6daf5bb3208a1c"
       url: "https://pub.dev"
     source: hosted
     version: "2.1.1"
@@ -309,6 +324,7 @@ packages:
     dependency: transitive
     description:
       name: flutter_secure_storage_windows
+      sha256: "471951813a97006d899db4948acc654a4f28c440083ea08178935ce20b173ec1"
       url: "https://pub.dev"
     source: hosted
     version: "4.2.2"
@@ -664,6 +680,7 @@ packages:
     dependency: transitive
     description:
       name: recase
+      sha256: e4eb4ec2dcdee52dcf99cb4ceabaffc631d7424ee55e56f280bc039737f89213
       url: "https://pub.dev"
     source: hosted
     version: "4.1.0"
@@ -679,6 +696,7 @@ packages:
     dependency: transitive
     description:
       name: riverpod
+      sha256: "24cbce92e87088cae0dd06caac3876c0b3abfd084901e7a93a3254d6daf4937d"
       url: "https://pub.dev"
     source: hosted
     version: "3.5.0"
@@ -707,6 +725,7 @@ packages:
     dependency: transitive
     description:
       name: source_gen
+      sha256: "833ea7d15b5be79949d3d6c077da0267a0bd93c16897b36a771395a91e63086e"
       url: "https://pub.dev"
     source: hosted
     version: "4.3.1"
@@ -722,6 +741,7 @@ packages:
     dependency: transitive
     description:
       name: sqlcipher_flutter_libs
+      sha256: "38d62d659d2fb8739bf25a42c9a350d1fdd6c29a5a61f13a946778ec75d27929"
       url: "https://pub.dev"
     source: hosted
     version: "0.7.0+eol"
@@ -729,6 +749,7 @@ packages:
     dependency: transitive
     description:
       name: sqlite3
+      sha256: "8efa54b108f59226dbbadde218c7949e87ebccbe29eb9fa69d3dede486cb1e7d"
       url: "https://pub.dev"
     source: hosted
     version: "3.9.3"
@@ -736,6 +757,7 @@ packages:
     dependency: "direct main"
     description:
       name: sqlite3_flutter_libs
+      sha256: "3ed7553eee7bb368f8950f58ba29f634e06e813c029aff6a0d60862b96de8454"
       url: "https://pub.dev"
     source: hosted
     version: "0.6.0+eol"
@@ -743,6 +765,7 @@ packages:
     dependency: transitive
     description:
       name: sqlparser
+      sha256: "8121dae2c5de4a1e39153d95c55f7fd1816e32d1232fe270bc415a4a370d6e47"
       url: "https://pub.dev"
     source: hosted
     version: "0.45.1"
@@ -774,6 +797,7 @@ packages:
     dependency: transitive
     description:
       name: stream_transform
+      sha256: a00e5f18bffc764f923e7dec1038527f7fe7a1791361a7117f0358193f13d53a
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
@@ -885,6 +909,7 @@ packages:
     dependency: transitive
     description:
       name: win32
+      sha256: a0b93865d5644f11cf6a8c3f6db909f1ec168958b5805f6cc684adea957cd63d
       url: "https://pub.dev"
     source: hosted
     version: "6.4.0"
