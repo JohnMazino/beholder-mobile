@@ -51,6 +51,14 @@ stores its own history locally. Supports Android, iOS and Linux desktop.
   - connection diagnostics (mDNS, TCP, TLS/pin, HTTP, auth, WebSocket);
   - certificate rotation flow with explicit fingerprint confirmation;
   - token expiry shown in the system screen and a re-pair action on 401.
+- App lock:
+  - 6-digit PIN hashed with salted PBKDF2-HMAC-SHA256 (60k iterations)
+    and stored in secure storage;
+  - fingerprint / Face ID unlock via native Android and iOS biometric prompts;
+  - automatic lock when the app goes to background;
+  - 5 failed attempts trigger a 30-second lockout;
+  - Android `FLAG_SECURE` blocks screenshots and recent-app previews;
+  - PIN is not recoverable: reinstalling the app is required if forgotten.
 - Alerts and actions:
   - alert history stored locally with active/resolved states;
   - Telegram notifications from the agent (works when the app is closed);

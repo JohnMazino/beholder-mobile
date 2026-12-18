@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- App lock with a 6-digit PIN (salted PBKDF2-HMAC-SHA256 in secure storage).
+- Fingerprint / Face ID unlock through native Android and iOS prompts.
+- Auto-lock on background, 5-attempt lockout (30 seconds), and Android
+  `FLAG_SECURE` screenshot protection.
+
 ## 0.2.0 — 2026-12-09
 
 - Android Wi-Fi multicast lock for mDNS discovery.

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/providers.dart';
+import 'features/lock/app_lock_gate.dart';
 import 'features/servers/servers_screen.dart';
 
 void main() {
@@ -32,6 +33,8 @@ class BeholderApp extends ConsumerWidget {
         useMaterial3: true,
       ),
       themeMode: themeMode,
+      builder: (context, child) =>
+          AppLockGate(child: child ?? const SizedBox.shrink()),
       home: const ServersScreen(),
     );
   }

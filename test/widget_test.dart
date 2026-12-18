@@ -2,10 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:beholder_mobile/app/app_lock_controller.dart';
 import 'package:beholder_mobile/app/providers.dart';
 import 'package:beholder_mobile/app/theme_controller.dart';
 import 'package:beholder_mobile/core/models/server_profile.dart';
 import 'package:beholder_mobile/main.dart';
+
+import 'support/app_lock_fakes.dart';
 
 class _StaticThemeModeController extends ThemeModeController {
   @override
@@ -18,6 +21,8 @@ void main() {
       ProviderScope(
         overrides: [
           themeModeProvider.overrideWith(_StaticThemeModeController.new),
+          appLockStoreProvider.overrideWithValue(testAppLockStore()),
+          platformSecurityProvider.overrideWithValue(FakePlatformSecurity()),
           serverListProvider.overrideWithValue(
             const AsyncValue.data(<ServerProfile>[]),
           ),
@@ -25,7 +30,7 @@ void main() {
         child: const BeholderApp(),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Нет серверов'), findsOneWidget);
     expect(find.text('Добавить сервер'), findsAtLeastNWidgets(1));
@@ -46,6 +51,8 @@ void main() {
       ProviderScope(
         overrides: [
           themeModeProvider.overrideWith(_StaticThemeModeController.new),
+          appLockStoreProvider.overrideWithValue(testAppLockStore()),
+          platformSecurityProvider.overrideWithValue(FakePlatformSecurity()),
           serverListProvider.overrideWithValue(
             AsyncValue.data(<ServerProfile>[server]),
           ),
@@ -53,7 +60,7 @@ void main() {
         child: const BeholderApp(),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('test-host'), findsOneWidget);
     expect(find.textContaining('192.0.2.10:8787'), findsOneWidget);

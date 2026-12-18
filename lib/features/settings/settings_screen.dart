@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_lock_controller.dart';
 import '../../app/providers.dart';
 import '../../core/models/server_profile.dart';
 import '../../shared/format.dart';
+import '../lock/pin_prompt_dialog.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -56,6 +60,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          _SectionTitle('Защита приложения'),
+          const _AppLockCard(),
           const SizedBox(height: 8),
           _SectionTitle('Серверы'),
           servers.when(
@@ -187,6 +194,193 @@ class _SectionTitle extends StatelessWidget {
         style: Theme.of(context).textTheme.titleSmall?.copyWith(
           color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _AppLockCard extends ConsumerWidget {
+  const _AppLockCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lock = ref.watch(appLockControllerProvider);
+    final theme = Theme.of(context);
+
+    if (!lock.initialized) {
+      return const Card(
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
+    return Card(
+      child: Column(
+        children: [
+          if (!lock.enabled)
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: const Text('Включить защиту'),
+              subtitle: const Text('PIN-код из 6 цифр и вход по отпечатку'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _enable(context, ref),
+            )
+          else ...[
+            ListTile(
+              leading: const Icon(Icons.pin_outlined),
+              title: const Text('Изменить PIN-код'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _changePin(context, ref),
+            ),
+            SwitchListTile(
+              secondary: const Icon(Icons.fingerprint),
+              title: const Text('Вход по отпечатку'),
+              subtitle: Text(
+                lock.biometricAvailable
+                    ? 'Быстрая разблокировка отпечатком'
+                    : 'Отпечаток не настроен на устройстве',
+              ),
+              value: lock.biometricEnabled,
+              onChanged: lock.biometricAvailable
+                  ? (value) => _toggleBiometric(context, ref, value)
+                  : null,
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_clock_outlined),
+              title: const Text('Заблокировать сейчас'),
+              onTap: () {
+                unawaited(ref.read(appLockControllerProvider.notifier).lock());
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.lock_open, color: theme.colorScheme.error),
+              title: Text(
+                'Отключить защиту',
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+              onTap: () => _disable(context, ref),
+            ),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'PIN хранится в защищённом хранилище только в виде хэша. '
+                'При утере PIN доступ можно восстановить только '
+                'переустановкой приложения.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<String?> _askPin(
+    BuildContext context,
+    String title, {
+    String? subtitle,
+  }) {
+    return showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => PinPromptDialog(title: title, subtitle: subtitle),
+    );
+  }
+
+  Future<void> _enable(BuildContext context, WidgetRef ref) async {
+    final pin = await _askPin(context, 'Новый PIN-код');
+    if (pin == null || !context.mounted) return;
+    final confirm = await _askPin(context, 'Повторите PIN-код');
+    if (confirm == null || !context.mounted) return;
+    if (pin != confirm) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('PIN-коды не совпадают')));
+      return;
+    }
+
+    final ok = await ref
+        .read(appLockControllerProvider.notifier)
+        .enablePin(pin);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? 'Защита включена' : 'Не удалось сохранить PIN-код'),
+      ),
+    );
+  }
+
+  Future<void> _changePin(BuildContext context, WidgetRef ref) async {
+    final current = await _askPin(context, 'Текущий PIN-код');
+    if (current == null || !context.mounted) return;
+
+    final controller = ref.read(appLockControllerProvider.notifier);
+    final valid = await controller.verifyPin(current);
+    if (!context.mounted) return;
+    if (!valid) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Неверный PIN-код')));
+      return;
+    }
+
+    final pin = await _askPin(context, 'Новый PIN-код');
+    if (pin == null || !context.mounted) return;
+    final confirm = await _askPin(context, 'Повторите PIN-код');
+    if (confirm == null || !context.mounted) return;
+    if (pin != confirm) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('PIN-коды не совпадают')));
+      return;
+    }
+
+    final ok = await controller.enablePin(pin);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(ok ? 'PIN-код изменён' : 'Не удалось сохранить PIN-код'),
+      ),
+    );
+  }
+
+  Future<void> _disable(BuildContext context, WidgetRef ref) async {
+    final current = await _askPin(context, 'Текущий PIN-код');
+    if (current == null || !context.mounted) return;
+
+    final ok = await ref
+        .read(appLockControllerProvider.notifier)
+        .disableLock(current);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ok ? 'Защита отключена' : 'Неверный PIN-код')),
+    );
+  }
+
+  Future<void> _toggleBiometric(
+    BuildContext context,
+    WidgetRef ref,
+    bool value,
+  ) async {
+    final controller = ref.read(appLockControllerProvider.notifier);
+    if (value) {
+      await controller.refreshBiometricAvailability();
+    }
+    final ok = await controller.setBiometricEnabled(value);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? value
+                    ? 'Вход по отпечатку включён'
+                    : 'Вход по отпечатку отключён'
+              : 'Отпечаток недоступен на устройстве',
         ),
       ),
     );
