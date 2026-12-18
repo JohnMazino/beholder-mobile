@@ -24,6 +24,7 @@ import '../history/history_section.dart';
 import '../network/network_screen.dart';
 import '../processes/processes_screen.dart';
 import '../storage/storage_screen.dart';
+import 'trust_fingerprint_dialog.dart';
 
 class ConnectionScreen extends ConsumerWidget {
   const ConnectionScreen({super.key});
@@ -157,87 +158,13 @@ class ConnectionScreen extends ConsumerWidget {
     WidgetRef ref,
     CertificateMismatchException error,
   ) async {
-    final expected = error.observedHex.length >= 8
-        ? error.observedHex.substring(0, 8)
-        : error.observedHex;
-    final input = TextEditingController();
-    String? validation;
+    final controller = ref.read(connectionControllerProvider.notifier);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            return AlertDialog(
-              title: const Text('Доверять новому сертификату?'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Делайте это только если вы переустанавливали агент '
-                      'или меняли его сертификат.',
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('Старый fingerprint:'),
-                    SelectableText(
-                      error.expectedHex,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text('Новый fingerprint:'),
-                    SelectableText(
-                      error.observedHex,
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: input,
-                      decoration: InputDecoration(
-                        labelText: 'Введите первые 8 символов нового',
-                        errorText: validation,
-                      ),
-                      autocorrect: false,
-                      enableSuggestions: false,
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(false),
-                  child: const Text('Отмена'),
-                ),
-                FilledButton(
-                  onPressed: () {
-                    if (input.text.trim().toLowerCase() !=
-                        expected.toLowerCase()) {
-                      setDialogState(
-                        () => validation = 'Не совпадает с новым fingerprint',
-                      );
-                      return;
-                    }
-                    Navigator.of(dialogContext).pop(true);
-                  },
-                  child: const Text('Доверять'),
-                ),
-              ],
-            );
-          },
-        );
-      },
+      builder: (_) => TrustFingerprintDialog(error: error),
     );
-    input.dispose();
     if (confirmed != true) return;
-    await ref
-        .read(connectionControllerProvider.notifier)
-        .trustNewFingerprint(error.observedHex);
+    await controller.trustNewFingerprint(error.observedHex);
   }
 
   Future<void> _editAddress(
@@ -246,6 +173,7 @@ class ConnectionScreen extends ConsumerWidget {
     String? host,
     int? port,
   ) async {
+    final controller = ref.read(connectionControllerProvider.notifier);
     final input = await showDialog<(String, int)>(
       context: context,
       builder: (_) => _ManualAddressDialog(
@@ -254,9 +182,7 @@ class ConnectionScreen extends ConsumerWidget {
       ),
     );
     if (input == null) return;
-    await ref
-        .read(connectionControllerProvider.notifier)
-        .retryWithHost(input.$1, input.$2);
+    await controller.retryWithHost(input.$1, input.$2);
   }
 }
 

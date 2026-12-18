@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Fix certificate-trust dialog crash: the fingerprint TextEditingController
+  is now owned by the dialog State and disposed after the route unmounts.
+
 ## 0.3.0 — 2026-12-19
 
 - App lock with a 6-digit PIN (salted PBKDF2-HMAC-SHA256 in secure storage).
