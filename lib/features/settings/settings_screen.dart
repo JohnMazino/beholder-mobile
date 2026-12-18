@@ -125,7 +125,7 @@ class SettingsScreen extends ConsumerWidget {
           const Card(
             child: ListTile(
               leading: Icon(Icons.info_outline),
-              title: Text('Beholder Mobile 0.3.0'),
+              title: Text('Beholder Mobile 0.3.1'),
               subtitle: Text(
                 'Протокол: pairing v2, snapshot schema v2. '
                 'TLS с пиннингом сертификата.',

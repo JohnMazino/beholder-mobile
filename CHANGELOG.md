@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-19
 
 - Fix certificate-trust dialog crash: the fingerprint TextEditingController
   is now owned by the dialog State and disposed after the route unmounts.
