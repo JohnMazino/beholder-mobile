@@ -6,6 +6,7 @@ import 'package:beholder_mobile/app/app_lock_controller.dart';
 import 'package:beholder_mobile/core/security/app_lock_store.dart';
 import 'package:beholder_mobile/core/security/pin_hasher.dart';
 import 'package:beholder_mobile/features/lock/lock_screen.dart';
+import 'package:beholder_mobile/features/lock/pin_keypad.dart';
 import 'package:beholder_mobile/features/lock/pin_prompt_dialog.dart';
 
 import '../../support/app_lock_fakes.dart';
@@ -41,6 +42,39 @@ void main() {
 
     expect(result, '123456');
     expect(find.byType(PinPromptDialog), findsNothing);
+  });
+
+  testWidgets('keypad biometric and backspace buttons are tappable', (
+    tester,
+  ) async {
+    var digits = '';
+    var backspaces = 0;
+    var biometrics = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: PinKeypad(
+              onDigit: (digit) => digits += digit,
+              onBackspace: () => backspaces++,
+              onBiometric: () => biometrics++,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const ValueKey('pin-biometric')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pin-backspace')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('pin-biometric')));
+    await tester.tap(find.byKey(const ValueKey('pin-backspace')));
+    await tester.tap(find.byKey(const ValueKey('pin-0')));
+
+    expect(biometrics, 1);
+    expect(backspaces, 1);
+    expect(digits, '0');
   });
 
   testWidgets('lock screen renders the keypad', (tester) async {

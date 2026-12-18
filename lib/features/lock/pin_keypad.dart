@@ -84,8 +84,15 @@ class PinKeypad extends StatelessWidget {
           style: TextButton.styleFrom(
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
             foregroundColor: theme.colorScheme.onSurface,
+            disabledBackgroundColor: theme.colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.5),
+            disabledForegroundColor: theme.colorScheme.onSurface.withValues(
+              alpha: 0.38,
+            ),
             shape: const CircleBorder(),
+            fixedSize: const Size(72, 64),
             padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           child: Text(
             digit,
@@ -93,6 +100,49 @@ class PinKeypad extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
+        ),
+      );
+    }
+
+    Widget iconButton({
+      required Key key,
+      required IconData icon,
+      required VoidCallback? onPressed,
+      required String tooltip,
+      Color? foregroundColor,
+      double iconSize = 28,
+      bool busy = false,
+    }) {
+      final foreground = foregroundColor ?? theme.colorScheme.onSurface;
+      return SizedBox(
+        width: 72,
+        height: 64,
+        child: IconButton(
+          key: key,
+          onPressed: onPressed,
+          tooltip: tooltip,
+          style: IconButton.styleFrom(
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            foregroundColor: foreground,
+            disabledBackgroundColor: theme.colorScheme.surfaceContainerHighest
+                .withValues(alpha: 0.5),
+            disabledForegroundColor: foreground.withValues(alpha: 0.38),
+            shape: const CircleBorder(),
+            fixedSize: const Size(72, 64),
+            minimumSize: const Size(72, 64),
+            padding: EdgeInsets.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
+          icon: busy
+              ? SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: foreground,
+                  ),
+                )
+              : Icon(icon, size: iconSize),
         ),
       );
     }
@@ -113,42 +163,27 @@ class PinKeypad extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              SizedBox(
-                width: 72,
-                height: 64,
-                child: onBiometric == null
-                    ? null
-                    : IconButton(
-                        key: const ValueKey('pin-biometric'),
-                        onPressed: biometricEnabled && !biometricBusy
-                            ? onBiometric
-                            : null,
-                        tooltip: 'Войти по отпечатку',
-                        icon: biometricBusy
-                            ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Icon(
-                                Icons.fingerprint,
-                                size: 32,
-                                color: theme.colorScheme.primary,
-                              ),
-                      ),
-              ),
-              digitButton('0'),
-              SizedBox(
-                width: 72,
-                height: 64,
-                child: IconButton(
-                  key: const ValueKey('pin-backspace'),
-                  onPressed: enabled ? onBackspace : null,
-                  tooltip: 'Удалить',
-                  icon: const Icon(Icons.backspace_outlined),
+              if (onBiometric == null)
+                const SizedBox(width: 72, height: 64)
+              else
+                iconButton(
+                  key: const ValueKey('pin-biometric'),
+                  icon: Icons.fingerprint,
+                  onPressed: biometricEnabled && !biometricBusy
+                      ? onBiometric
+                      : null,
+                  tooltip: 'Войти по отпечатку',
+                  foregroundColor: theme.colorScheme.primary,
+                  iconSize: 30,
+                  busy: biometricBusy,
                 ),
+              digitButton('0'),
+              iconButton(
+                key: const ValueKey('pin-backspace'),
+                icon: Icons.backspace_outlined,
+                onPressed: enabled ? onBackspace : null,
+                tooltip: 'Удалить',
+                iconSize: 26,
               ),
             ],
           ),
