@@ -77,6 +77,44 @@ void main() {
     expect(digits, '0');
   });
 
+  testWidgets('lock screen does not require an Overlay ancestor', (
+    tester,
+  ) async {
+    final store = AppLockStore(
+      InMemoryKeyValueStore(),
+      hasher: const PinHasher(iterations: 100),
+    );
+    await tester.runAsync(() => store.setPin('123456'));
+    final container = ProviderContainer(
+      overrides: [
+        appLockStoreProvider.overrideWithValue(store),
+        platformSecurityProvider.overrideWithValue(FakePlatformSecurity()),
+      ],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(appLockControllerProvider.notifier);
+    await controller.ready;
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          // Mimics AppLockGate: the lock screen replaces the Navigator, so
+          // there is no Overlay ancestor in the tree.
+          builder: (context, child) => const LockScreen(),
+          home: const SizedBox(),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const ValueKey('pin-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pin-backspace')), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('lock screen renders the keypad', (tester) async {
     final store = AppLockStore(
       InMemoryKeyValueStore(),

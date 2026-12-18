@@ -108,41 +108,45 @@ class PinKeypad extends StatelessWidget {
       required Key key,
       required IconData icon,
       required VoidCallback? onPressed,
-      required String tooltip,
+      required String semanticsLabel,
       Color? foregroundColor,
       double iconSize = 28,
       bool busy = false,
     }) {
       final foreground = foregroundColor ?? theme.colorScheme.onSurface;
-      return SizedBox(
-        width: 72,
-        height: 64,
-        child: IconButton(
-          key: key,
-          onPressed: onPressed,
-          tooltip: tooltip,
-          style: IconButton.styleFrom(
-            backgroundColor: theme.colorScheme.surfaceContainerHighest,
-            foregroundColor: foreground,
-            disabledBackgroundColor: theme.colorScheme.surfaceContainerHighest
-                .withValues(alpha: 0.5),
-            disabledForegroundColor: foreground.withValues(alpha: 0.38),
-            shape: const CircleBorder(),
-            fixedSize: const Size(72, 64),
-            minimumSize: const Size(72, 64),
-            padding: EdgeInsets.zero,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      return Semantics(
+        label: semanticsLabel,
+        button: true,
+        enabled: onPressed != null,
+        child: SizedBox(
+          width: 72,
+          height: 64,
+          child: IconButton(
+            key: key,
+            onPressed: onPressed,
+            style: IconButton.styleFrom(
+              backgroundColor: theme.colorScheme.surfaceContainerHighest,
+              foregroundColor: foreground,
+              disabledBackgroundColor: theme.colorScheme.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
+              disabledForegroundColor: foreground.withValues(alpha: 0.38),
+              shape: const CircleBorder(),
+              fixedSize: const Size(72, 64),
+              minimumSize: const Size(72, 64),
+              padding: EdgeInsets.zero,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: busy
+                ? SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: foreground,
+                    ),
+                  )
+                : Icon(icon, size: iconSize),
           ),
-          icon: busy
-              ? SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: foreground,
-                  ),
-                )
-              : Icon(icon, size: iconSize),
         ),
       );
     }
@@ -172,7 +176,7 @@ class PinKeypad extends StatelessWidget {
                   onPressed: biometricEnabled && !biometricBusy
                       ? onBiometric
                       : null,
-                  tooltip: 'Войти по отпечатку',
+                  semanticsLabel: 'Войти по отпечатку',
                   foregroundColor: theme.colorScheme.primary,
                   iconSize: 30,
                   busy: biometricBusy,
@@ -182,7 +186,7 @@ class PinKeypad extends StatelessWidget {
                 key: const ValueKey('pin-backspace'),
                 icon: Icons.backspace_outlined,
                 onPressed: enabled ? onBackspace : null,
-                tooltip: 'Удалить',
+                semanticsLabel: 'Удалить',
                 iconSize: 26,
               ),
             ],
