@@ -75,7 +75,7 @@ Target protocol: pairing payload v2 + snapshot schema v2 from
 
 ## Roadmap
 
-- Release polish: icon, splash screen, release signing, AAB.
+- Release polish: splash screen, release signing, AAB.
 - iOS build (requires macOS + Xcode).
 - Optional local notifications.
 

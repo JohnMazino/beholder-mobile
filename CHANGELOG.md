@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- App icon from `assets/icon/logo.png`: adaptive Android icon (foreground,
+  background and monochrome layers), legacy Android mipmaps and the iOS icon
+  set; reproducible with `tool/generate_icons.py`.
+
 ## 0.3.1 — 2026-12-19
 
 - Fix certificate-trust dialog crash: the fingerprint TextEditingController
