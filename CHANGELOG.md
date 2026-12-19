@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 — 2026-12-19
 
 - App icon from `assets/icon/logo.png`: adaptive Android icon (foreground,
   background and monochrome layers), legacy Android mipmaps and the iOS icon
